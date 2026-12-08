@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Trash2, UserPlus, X, Sparkles, Search } from 'lucide-react';
+import { Plus, Trash2, UserPlus, X, Sparkles, Search, ChevronDown } from 'lucide-react';
 import {
   AppDatabase,
   Customer,
@@ -53,6 +53,21 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
   const [addingCustomer, setAddingCustomer] = useState(false);
   const [newCustomerName, setNewCustomerName] = useState('');
   const [newCustomerNote, setNewCustomerNote] = useState('');
+  const [customerSearch, setCustomerSearch] = useState(() => {
+    const id = editingInvoice?.customerId || db.customers[0]?.id || '';
+    return db.customers.find((c) => c.id === id)?.name || '';
+  });
+  const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
+
+  const filteredCustomers = useMemo(() => {
+    const q = customerSearch.trim().toLowerCase();
+    if (!q) return db.customers;
+    return db.customers.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.note.toLowerCase().includes(q)
+    );
+  }, [db.customers, customerSearch]);
 
   const initialDebt = useMemo(() => {
     if (editingInvoice) {
@@ -101,8 +116,10 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
     return productSuggestions.filter((s) => s.toLowerCase().includes(q)).slice(0, 8);
   }, [productSuggestions, popName]);
 
-  const handleCustomerChange = (newId: string) => {
+  const handleCustomerChange = (newId: string, newName?: string) => {
     setCustomerId(newId);
+    if (newName !== undefined) setCustomerSearch(newName);
+    setShowCustomerDropdown(false);
     if (!isEditing) {
       const debt = getLatestCustomerDebt(computedInvoices, newId);
       setPreviousDebt(debt.previousDebt);
@@ -376,18 +393,80 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                   className="w-full rounded-lg border border-teal-300 bg-teal-50/40 px-2 py-1.5 text-xs outline-none focus:border-teal-600"
                 />
               ) : (
-                <select
-                  value={customerId}
-                  onChange={(e) => handleCustomerChange(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-900 outline-none focus:border-teal-600"
-                >
-                  <option value="">-- Chọn khách hàng --</option>
-                  {db.customers.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <div className="relative flex items-center">
+                    <input
+                      type="text"
+                      value={customerSearch}
+                      onFocus={() => setShowCustomerDropdown(true)}
+                      onChange={(e) => {
+                        setCustomerSearch(e.target.value);
+                        setShowCustomerDropdown(true);
+                      }}
+                      placeholder="Tìm hoặc chọn khách hàng..."
+                      className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pr-12 pl-2 text-xs font-medium text-slate-900 outline-none focus:border-teal-600"
+                    />
+                    {customerSearch && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomerSearch('');
+                          setShowCustomerDropdown(true);
+                        }}
+                        className="absolute right-6 rounded-full p-0.5 text-slate-400 hover:bg-slate-100"
+                        aria-label="Xóa tìm khách"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setShowCustomerDropdown((v) => !v)}
+                      className="absolute right-1.5 rounded p-0.5 text-slate-400"
+                      aria-label="Mở danh sách khách"
+                    >
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  {showCustomerDropdown && (
+                    <div className="absolute right-0 left-0 z-30 mt-1 max-h-44 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg">
+                      {filteredCustomers.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => handleCustomerChange(c.id, c.name)}
+                          className={`flex w-full items-center justify-between border-b border-slate-100 px-2.5 py-2 text-left text-xs last:border-b-0 ${
+                            c.id === customerId
+                              ? 'bg-teal-50 font-bold text-teal-800'
+                              : 'text-slate-800 active:bg-slate-50'
+                          }`}
+                        >
+                          <span className="truncate">{c.name}</span>
+                          {c.note && (
+                            <span className="ml-2 shrink-0 text-[10px] text-slate-400">
+                              {c.note}
+                            </span>
+                          )}
+                        </button>
+                      ))}
+                      {filteredCustomers.length === 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAddingCustomer(true);
+                            setNewCustomerName(customerSearch);
+                            setShowCustomerDropdown(false);
+                          }}
+                          className="flex w-full items-center gap-1.5 px-2.5 py-2 text-left text-xs font-semibold text-teal-700 hover:bg-teal-50"
+                        >
+                          <UserPlus className="h-3.5 w-3.5" />
+                          <span>Thêm khách mới "{customerSearch}"</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           </div>
@@ -467,23 +546,23 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
               Chưa có sản phẩm. Bấm <strong className="text-teal-700">+ Thêm sản phẩm</strong> để chọn hàng bán.
             </button>
           ) : (
-            <div className="p-2">
-              <table className="w-full border-collapse border border-slate-500 text-left text-[11px] tabular-nums">
+            <div className="overflow-hidden p-2">
+              <table className="w-full border-collapse border border-slate-500 text-left text-[10px] tabular-nums">
                 <thead>
                   <tr className="bg-white font-bold text-slate-950">
-                    <th className="w-[38%] border border-slate-500 px-1.5 py-1">
+                    <th className="border border-slate-500 px-1.5 py-1">
                       Tên mặt hàng
                     </th>
-                    <th className="w-[10%] border border-slate-500 px-1 py-1 text-center">
+                    <th className="w-1 whitespace-nowrap border border-slate-500 px-1 py-1 text-center">
                       SL
                     </th>
-                    <th className="w-[21%] border border-slate-500 px-1 py-1 text-right">
+                    <th className="w-1 whitespace-nowrap border border-slate-500 px-1 py-1 text-right">
                       Đơn giá
                     </th>
-                    <th className="w-[23%] border border-slate-500 px-1 py-1 text-right">
+                    <th className="w-1 whitespace-nowrap border border-slate-500 px-1 py-1 text-right">
                       Thành tiền
                     </th>
-                    <th className="w-[8%] border border-slate-500 px-1 py-1"></th>
+                    <th className="w-1 whitespace-nowrap border border-slate-500 px-1 py-1"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -491,29 +570,29 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                     <tr key={it.id} className="bg-white active:bg-slate-50">
                       <td
                         onClick={() => openEditItemPopup(idx)}
-                        className="cursor-pointer border border-slate-500 px-1.5 py-1.5 font-medium text-slate-950"
+                        className="cursor-pointer border border-slate-500 px-1.5 py-1.5 font-medium text-slate-950 break-words"
                       >
-                        <div className="truncate">{it.productName}</div>
+                        {it.productName}
                       </td>
                       <td
                         onClick={() => openEditItemPopup(idx)}
-                        className="cursor-pointer border border-slate-500 px-1 py-1.5 text-center font-medium text-slate-950"
+                        className="cursor-pointer whitespace-nowrap border border-slate-500 px-1 py-1.5 text-center font-medium text-slate-950"
                       >
                         {it.quantity}
                       </td>
                       <td
                         onClick={() => openEditItemPopup(idx)}
-                        className="cursor-pointer border border-slate-500 px-1 py-1.5 text-right text-slate-900"
+                        className="cursor-pointer whitespace-nowrap border border-slate-500 px-1 py-1.5 text-right text-slate-900"
                       >
                         {formatVND(it.sellPrice, false)}
                       </td>
                       <td
                         onClick={() => openEditItemPopup(idx)}
-                        className="cursor-pointer border border-slate-500 px-1 py-1.5 text-right font-bold text-red-600"
+                        className="cursor-pointer whitespace-nowrap border border-slate-500 px-1 py-1.5 text-right font-bold text-red-600"
                       >
                         {formatVND(it.sellPrice * it.quantity, false)}
                       </td>
-                      <td className="border border-slate-500 px-1 py-1.5 text-center">
+                      <td className="whitespace-nowrap border border-slate-500 px-1 py-1.5 text-center">
                         <button
                           type="button"
                           onClick={() => removeItemRow(idx)}
@@ -534,7 +613,7 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                     </td>
                     <td
                       colSpan={2}
-                      className="border border-slate-500 px-1.5 py-1 text-right font-extrabold text-red-600"
+                      className="whitespace-nowrap border border-slate-500 px-1 py-1 text-right font-extrabold text-red-600"
                     >
                       {formatVND(totalAmount, false)}
                     </td>
