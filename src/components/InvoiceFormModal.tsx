@@ -86,10 +86,12 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
   const [showItemPopup, setShowItemPopup] = useState(false);
   const [editingItemIdx, setEditingItemIdx] = useState<number | null>(null);
   const [popName, setPopName] = useState('');
-  const [popQty, setPopQty] = useState(1);
+  const [popQtyText, setPopQtyText] = useState('1');
   const [popSellPrice, setPopSellPrice] = useState(0);
   const [popCostPrice, setPopCostPrice] = useState(0);
   const [popHint, setPopHint] = useState<string | undefined>(undefined);
+
+  const popQty = Math.max(1, Number(popQtyText) || 1);
 
   const productSuggestions = useMemo(() => getAllProductSuggestions(db), [db]);
   const filteredSuggestions = useMemo(() => {
@@ -110,7 +112,7 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
   const openAddItemPopup = () => {
     setEditingItemIdx(null);
     setPopName('');
-    setPopQty(1);
+    setPopQtyText('1');
     setPopSellPrice(0);
     setPopCostPrice(0);
     setPopHint(undefined);
@@ -121,7 +123,7 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
     const it = items[idx];
     setEditingItemIdx(idx);
     setPopName(it.productName);
-    setPopQty(it.quantity);
+    setPopQtyText(String(it.quantity));
     setPopSellPrice(it.sellPrice);
     setPopCostPrice(it.costPrice);
     setPopHint(undefined);
@@ -563,11 +565,14 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                   Số lượng
                 </label>
                 <input
-                  type="number"
+                  type="text"
                   inputMode="numeric"
-                  min={1}
-                  value={popQty}
-                  onChange={(e) => setPopQty(Math.max(1, Number(e.target.value) || 1))}
+                  value={popQtyText}
+                  onChange={(e) => setPopQtyText(e.target.value.replace(/[^\d]/g, ''))}
+                  onBlur={() => {
+                    if (!popQtyText || Number(popQtyText) < 1) setPopQtyText('1');
+                  }}
+                  placeholder="1"
                   className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-center text-xs font-bold outline-none focus:border-teal-600"
                 />
               </div>

@@ -48,7 +48,7 @@ export const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({
 
   const [showItemForm, setShowItemForm] = useState(false);
   const [itemName, setItemName] = useState('');
-  const [itemQty, setItemQty] = useState(1);
+  const [itemQtyText, setItemQtyText] = useState('1');
   const [itemSellPrice, setItemSellPrice] = useState(0);
   const [itemCostPrice, setItemCostPrice] = useState(0);
   const [itemHint, setItemHint] = useState<string | undefined>(undefined);
@@ -77,13 +77,13 @@ export const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({
       id: generateId('it'),
       invoiceId: invoice.id,
       productName: itemName.trim(),
-      quantity: Math.max(1, itemQty || 1),
+      quantity: Math.max(1, Number(itemQtyText) || 1),
       sellPrice: itemSellPrice || 0,
       costPrice: itemCostPrice || 0,
       date: invoice.date,
     });
     setItemName('');
-    setItemQty(1);
+    setItemQtyText('1');
     setItemSellPrice(0);
     setItemCostPrice(0);
     setItemHint(undefined);
@@ -449,11 +449,14 @@ export const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({
                   Số lượng
                 </label>
                 <input
-                  type="number"
+                  type="text"
                   inputMode="numeric"
-                  min={1}
-                  value={itemQty}
-                  onChange={(e) => setItemQty(Math.max(1, Number(e.target.value) || 1))}
+                  value={itemQtyText}
+                  onChange={(e) => setItemQtyText(e.target.value.replace(/[^\d]/g, ''))}
+                  onBlur={() => {
+                    if (!itemQtyText || Number(itemQtyText) < 1) setItemQtyText('1');
+                  }}
+                  placeholder="1"
                   className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-center font-semibold outline-none focus:border-teal-600"
                 />
               </div>
