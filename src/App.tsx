@@ -4,7 +4,6 @@ import {
   ReceiptText,
   Users,
   Package,
-  Plus,
   Settings,
   RefreshCw,
 } from 'lucide-react';
@@ -302,6 +301,10 @@ export function App() {
           <InvoicesTab
             invoices={computedInvoices}
             onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
+            onCreateNew={() => {
+              setEditingInvoice(null);
+              setShowForm(true);
+            }}
           />
         )}
         {activeTab === 'products' && (
@@ -325,21 +328,6 @@ export function App() {
         )}
         {activeTab === 'stats' && <StatsTab invoices={computedInvoices} />}
       </main>
-
-      {/* Nút FAB Bán hàng / Tạo đơn mới nổi bật */}
-      {activeTab === 'invoices' && (
-        <button
-          type="button"
-          onClick={() => {
-            setEditingInvoice(null);
-            setShowForm(true);
-          }}
-          className="no-print fixed right-3.5 bottom-20 z-30 flex items-center gap-1 rounded-full bg-teal-700 px-3.5 py-2.5 text-xs font-bold text-white shadow-lg shadow-teal-900/25 transition active:scale-95"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Bán hàng</span>
-        </button>
-      )}
 
       {/* Thanh điều hướng 4 tab dưới đáy gọn đẹp cho điện thoại */}
       <nav className="no-print fixed right-0 bottom-0 left-0 z-30 mx-auto max-w-lg border-t border-slate-200 bg-white/95 backdrop-blur-md pb-[max(6px,env(safe-area-inset-bottom))]">

@@ -1,16 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import { Search, ChevronRight, Calendar, LayoutList, Table2 } from 'lucide-react';
+import { Search, ChevronRight, Calendar, LayoutList, Table2, Plus } from 'lucide-react';
 import { InvoiceComputed } from '../types/models';
 import { formatDateVN, formatVND } from '../utils/format';
 
 interface InvoicesTabProps {
   invoices: InvoiceComputed[];
   onSelectInvoice: (invoice: InvoiceComputed) => void;
+  onCreateNew: () => void;
 }
 
 export const InvoicesTab: React.FC<InvoicesTabProps> = ({
   invoices,
   onSelectInvoice,
+  onCreateNew,
 }) => {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'debt' | 'paid'>('all');
@@ -42,17 +44,27 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
 
   return (
     <div className="space-y-3 pb-24">
-      {/* Thanh tìm kiếm & lọc nhanh gọn cho mobile */}
+      {/* Thanh tìm kiếm + nút Bán hàng phía trên giống tab Sản phẩm */}
       <div className="sticky top-0 z-10 space-y-1.5 bg-slate-50/95 pt-0.5 pb-1.5 backdrop-blur-xs">
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm khách hàng, tên hàng, ghi chú..."
-            className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-3 pl-8 text-xs text-slate-900 shadow-xs outline-none focus:border-teal-600"
-          />
+        <div className="flex gap-1.5">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Tìm khách, tên hàng..."
+              className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pr-2.5 pl-8 text-xs text-slate-900 shadow-xs outline-none focus:border-teal-600"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={onCreateNew}
+            className="flex shrink-0 items-center gap-1 rounded-lg bg-teal-700 px-2.5 py-1.5 text-xs font-semibold text-white active:scale-95"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Bán hàng</span>
+          </button>
         </div>
 
         <div className="flex items-center justify-between gap-2">
