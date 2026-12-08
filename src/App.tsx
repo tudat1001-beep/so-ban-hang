@@ -283,7 +283,7 @@ export function App() {
             className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] font-semibold text-slate-700 active:scale-95"
           >
             <RefreshCw className={`h-3 w-3 ${syncing ? 'animate-spin text-teal-700' : ''}`} />
-            <span>{syncConfig.mode === 'local' ? 'Local' : 'Sync'}</span>
+            <span>{syncConfig.mode === 'local' ? 'Trên máy' : 'Sync'}</span>
           </button>
           <button
             type="button"

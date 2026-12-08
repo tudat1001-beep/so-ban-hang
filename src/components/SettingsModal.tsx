@@ -227,7 +227,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { id: 'local', label: 'Trên máy' },
+                  { id: 'local', label: 'Trình duyệt' },
                   { id: 'supabase', label: 'Supabase' },
                   { id: 'gsheets', label: 'Google Sheets' },
                 ].map((m) => (
@@ -249,6 +249,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </button>
                 ))}
               </div>
+
+              {config.mode === 'local' && (
+                <p className="rounded-xl bg-teal-50 px-3 py-2 text-xs text-teal-800">
+                  Ứng dụng đang lưu dữ liệu trực tiếp trên trình duyệt của máy này. Khách có thể nhập thử thoải mái mà không ảnh hưởng dữ liệu của người khác.
+                </p>
+              )}
 
               {config.mode === 'supabase' && (
                 <div className="space-y-2.5 pt-2">

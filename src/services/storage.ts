@@ -27,7 +27,11 @@ export function loadDatabase(): AppDatabase {
 }
 
 export function saveDatabase(db: AppDatabase): void {
-  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  try {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+  } catch {
+    // Bỏ qua nếu trình duyệt ở chế độ ẩn danh hoặc đầy bộ nhớ
+  }
 }
 
 export function clearAllDataKeepingSettings(current: AppDatabase): AppDatabase {
@@ -66,5 +70,9 @@ export function loadSyncConfig(): SyncConfig {
 }
 
 export function saveSyncConfig(config: SyncConfig): void {
-  localStorage.setItem(SYNC_KEY, JSON.stringify(config));
+  try {
+    localStorage.setItem(SYNC_KEY, JSON.stringify(config));
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn localStorage
+  }
 }
