@@ -47,15 +47,13 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
 }) => {
   const isEditing = Boolean(editingInvoice);
   const [date, setDate] = useState(editingInvoice?.date || todayISO());
-  const [customerId, setCustomerId] = useState(
-    editingInvoice?.customerId || db.customers[0]?.id || ''
-  );
+  const [customerId, setCustomerId] = useState(editingInvoice?.customerId || '');
   const [addingCustomer, setAddingCustomer] = useState(false);
   const [newCustomerName, setNewCustomerName] = useState('');
   const [newCustomerNote, setNewCustomerNote] = useState('');
   const [customerSearch, setCustomerSearch] = useState(() => {
-    const id = editingInvoice?.customerId || db.customers[0]?.id || '';
-    return db.customers.find((c) => c.id === id)?.name || '';
+    if (!editingInvoice?.customerId) return '';
+    return db.customers.find((c) => c.id === editingInvoice.customerId)?.name || '';
   });
   const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
 
@@ -376,7 +374,16 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                 <label className="text-[11px] font-medium text-slate-600">Khách hàng</label>
                 <button
                   type="button"
-                  onClick={() => setAddingCustomer((v) => !v)}
+                  onClick={() => {
+                    const next = !addingCustomer;
+                    setAddingCustomer(next);
+                    if (next) {
+                      setCustomerId('');
+                      setPreviousDebt(0);
+                      setPreviousDebtDate('');
+                      setShowCustomerDropdown(false);
+                    }
+                  }}
                   className="flex items-center gap-0.5 text-[11px] font-semibold text-teal-700"
                 >
                   <UserPlus className="h-3 w-3" />
@@ -400,8 +407,17 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                       value={customerSearch}
                       onFocus={() => setShowCustomerDropdown(true)}
                       onChange={(e) => {
-                        setCustomerSearch(e.target.value);
+                        const val = e.target.value;
+                        setCustomerSearch(val);
                         setShowCustomerDropdown(true);
+                        const selected = db.customers.find((c) => c.id === customerId);
+                        if (selected && selected.name !== val) {
+                          setCustomerId('');
+                          if (!isEditing) {
+                            setPreviousDebt(0);
+                            setPreviousDebtDate('');
+                          }
+                        }
                       }}
                       placeholder="Tìm hoặc chọn khách hàng..."
                       className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pr-12 pl-2 text-xs font-medium text-slate-900 outline-none focus:border-teal-600"
@@ -411,6 +427,11 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                         type="button"
                         onClick={() => {
                           setCustomerSearch('');
+                          setCustomerId('');
+                          if (!isEditing) {
+                            setPreviousDebt(0);
+                            setPreviousDebtDate('');
+                          }
                           setShowCustomerDropdown(true);
                         }}
                         className="absolute right-6 rounded-full p-0.5 text-slate-400 hover:bg-slate-100"
@@ -455,6 +476,9 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
                           type="button"
                           onClick={() => {
                             setAddingCustomer(true);
+                            setCustomerId('');
+                            setPreviousDebt(0);
+                            setPreviousDebtDate('');
                             setNewCustomerName(customerSearch);
                             setShowCustomerDropdown(false);
                           }}

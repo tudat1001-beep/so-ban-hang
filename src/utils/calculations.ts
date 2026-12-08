@@ -62,6 +62,9 @@ export function getLatestCustomerDebt(
   customerId: string,
   excludeInvoiceId?: string
 ): { previousDebt: number; previousDebtDate: string } {
+  if (!customerId) {
+    return { previousDebt: 0, previousDebtDate: '' };
+  }
   const customerInvoices = computedInvoices.filter(
     (inv) => inv.customerId === customerId && inv.id !== excludeInvoiceId
   );
