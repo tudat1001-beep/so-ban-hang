@@ -61,11 +61,7 @@ export const InvoiceDetailModal: React.FC<InvoiceDetailModalProps> = ({
     if (suggestion) {
       setItemSellPrice(suggestion.sellPrice);
       setItemCostPrice(suggestion.costPrice);
-      setItemHint(
-        suggestion.matchedCustomer
-          ? 'Giá gần nhất của khách này'
-          : 'Giá gần nhất của mặt hàng'
-      );
+      setItemHint(suggestion.source);
     } else {
       setItemHint(undefined);
     }

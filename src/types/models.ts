@@ -5,6 +5,25 @@ export interface Customer {
   updatedAt: string;
 }
 
+export interface Product {
+  id: string;
+  name: string;
+  costPrice: number;
+  sellPrice: number;
+  unit: string;
+  note: string;
+  updatedAt: string;
+}
+
+export interface ProductProfitSummary {
+  product: Product;
+  soldQty: number;
+  revenue: number;
+  cost: number;
+  profit: number;
+  marginPercent: number;
+}
+
 export interface Invoice {
   id: string;
   date: string; // YYYY-MM-DD
@@ -55,6 +74,7 @@ export interface SyncConfig {
 
 export interface AppDatabase {
   customers: Customer[];
+  products: Product[];
   invoices: Invoice[];
   items: InvoiceItem[];
   payments: Payment[];

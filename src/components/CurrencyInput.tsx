@@ -37,19 +37,19 @@ export const CurrencyInput: React.FC<CurrencyInputProps> = ({
           value={displayValue}
           onChange={handleChange}
           placeholder={placeholder}
-          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 pr-12 text-right font-semibold text-slate-900 shadow-xs outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
+          className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 pr-10 text-right text-sm font-semibold tabular-nums text-slate-900 shadow-xs outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15"
         />
         {value > 0 ? (
           <button
             type="button"
             onClick={() => onChange(0)}
-            className="absolute right-8 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="absolute right-6 rounded-full p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
             aria-label="Xóa số"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-3 w-3" />
           </button>
         ) : null}
-        <span className="pointer-events-none absolute right-3 text-xs font-medium text-slate-400">
+        <span className="pointer-events-none absolute right-2.5 text-[11px] font-medium text-slate-400">
           đ
         </span>
       </div>

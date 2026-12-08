@@ -42,16 +42,16 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
 
   return (
     <div className="space-y-3 pb-24">
-      {/* Thanh tìm kiếm & lọc nhanh */}
-      <div className="sticky top-0 z-10 space-y-2 bg-slate-50/95 pt-1 pb-2 backdrop-blur-xs">
+      {/* Thanh tìm kiếm & lọc nhanh gọn cho mobile */}
+      <div className="sticky top-0 z-10 space-y-1.5 bg-slate-50/95 pt-0.5 pb-1.5 backdrop-blur-xs">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Tìm khách hàng, tên hàng, ghi chú..."
-            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 shadow-xs outline-none focus:border-teal-600"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-3 pl-8 text-xs text-slate-900 shadow-xs outline-none focus:border-teal-600"
           />
         </div>
 
@@ -129,15 +129,14 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
                 </div>
 
                 {layout === 'table' ? (
-                  <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
-                    <table className="w-full min-w-[420px] text-left text-xs">
+                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+                    <table className="w-full table-fixed text-left text-[11px] tabular-nums">
                       <thead className="bg-slate-50 text-[10px] font-semibold text-slate-500">
                         <tr>
-                          <th className="px-2.5 py-2">Khách hàng</th>
-                          <th className="px-2 py-2 text-right">Thành tiền</th>
-                          <th className="px-2 py-2 text-right">Đã trả</th>
-                          <th className="px-2 py-2 text-right">Còn lại</th>
-                          <th className="px-2.5 py-2 text-right">Lãi</th>
+                          <th className="w-[34%] px-2 py-1.5">Khách hàng</th>
+                          <th className="w-[23%] px-1.5 py-1.5 text-right">Tổng</th>
+                          <th className="w-[23%] px-1.5 py-1.5 text-right">Còn lại</th>
+                          <th className="w-[20%] px-2 py-1.5 text-right">Lãi</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -147,24 +146,21 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
                             onClick={() => onSelectInvoice(inv)}
                             className="cursor-pointer active:bg-teal-50"
                           >
-                            <td className="px-2.5 py-2.5 font-semibold text-slate-900">
+                            <td className="truncate px-2 py-2 font-semibold text-slate-900">
                               {inv.customerName}
                             </td>
-                            <td className="px-2 py-2.5 text-right text-slate-800">
+                            <td className="px-1.5 py-2 text-right text-slate-800">
                               {formatVND(inv.totalAmount, false)}
                             </td>
-                            <td className="px-2 py-2.5 text-right text-emerald-700">
-                              {formatVND(inv.paidAmount, false)}
-                            </td>
                             <td
-                              className={`px-2 py-2.5 text-right font-bold ${
-                                inv.remaining > 0 ? 'text-rose-600' : 'text-slate-600'
+                              className={`px-1.5 py-2 text-right font-bold ${
+                                inv.remaining > 0 ? 'text-rose-600' : 'text-emerald-700'
                               }`}
                             >
-                              {formatVND(inv.remaining, false)}
+                              {inv.remaining > 0 ? formatVND(inv.remaining, false) : 'Đủ'}
                             </td>
-                            <td className="px-2.5 py-2.5 text-right font-medium text-emerald-700">
-                              {formatVND(inv.profit, false)}
+                            <td className="px-2 py-2 text-right font-medium text-emerald-700">
+                              +{formatVND(inv.profit, false)}
                             </td>
                           </tr>
                         ))}
@@ -172,20 +168,20 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
                     </table>
                   </div>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     {dayInvoices.map((inv) => (
                       <button
                         key={inv.id}
                         type="button"
                         onClick={() => onSelectInvoice(inv)}
-                        className="w-full rounded-2xl border border-slate-200 bg-white p-3.5 text-left shadow-xs transition active:scale-[0.99]"
+                        className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-left shadow-xs transition active:scale-[0.99]"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0 flex-1">
-                            <div className="truncate text-sm font-bold text-slate-900">
+                            <div className="truncate text-[13px] font-bold text-slate-900">
                               {inv.customerName}
                             </div>
-                            <div className="mt-0.5 truncate text-xs text-slate-500">
+                            <div className="mt-0.5 truncate text-[11px] text-slate-500">
                               {inv.items.length > 0
                                 ? inv.items
                                     .map((it) => `${it.productName} (x${it.quantity})`)
@@ -196,7 +192,7 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
 
                           <div className="flex items-center gap-1">
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
                                 inv.remaining > 0
                                   ? 'bg-rose-50 text-rose-600'
                                   : 'bg-emerald-50 text-emerald-700'
@@ -204,25 +200,25 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
                             >
                               {inv.remaining > 0 ? 'Còn nợ' : 'Đã đủ'}
                             </span>
-                            <ChevronRight className="h-4 w-4 text-slate-300" />
+                            <ChevronRight className="h-3.5 w-3.5 text-slate-300" />
                           </div>
                         </div>
 
-                        <div className="mt-2.5 grid grid-cols-3 gap-2 border-t border-slate-100 pt-2 text-xs">
+                        <div className="mt-2 grid grid-cols-4 gap-1 border-t border-slate-100 pt-1.5 text-[11px] tabular-nums">
                           <div>
-                            <div className="text-[10px] text-slate-400">Tiền hàng</div>
+                            <div className="text-[9px] text-slate-400">Tiền hàng</div>
                             <div className="font-semibold text-slate-800">
                               {formatVND(inv.totalAmount, false)}
                             </div>
                           </div>
                           <div>
-                            <div className="text-[10px] text-slate-400">Đã trả</div>
+                            <div className="text-[9px] text-slate-400">Đã trả</div>
                             <div className="font-semibold text-emerald-700">
                               {formatVND(inv.paidAmount, false)}
                             </div>
                           </div>
-                          <div className="text-right">
-                            <div className="text-[10px] text-slate-400">Còn lại</div>
+                          <div>
+                            <div className="text-[9px] text-slate-400">Còn lại</div>
                             <div
                               className={`font-bold ${
                                 inv.remaining > 0 ? 'text-rose-600' : 'text-slate-700'
@@ -231,13 +227,12 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
                               {formatVND(inv.remaining, false)}
                             </div>
                           </div>
-                        </div>
-
-                        <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
-                          <span>Vốn: {formatVND(inv.totalCost, false)}</span>
-                          <span className="font-medium text-emerald-700">
-                            Lãi: +{formatVND(inv.profit)}
-                          </span>
+                          <div className="text-right">
+                            <div className="text-[9px] text-slate-400">Lãi</div>
+                            <div className="font-bold text-emerald-700">
+                              +{formatVND(inv.profit, false)}
+                            </div>
+                          </div>
                         </div>
                       </button>
                     ))}

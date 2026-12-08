@@ -10,6 +10,16 @@ create table if not exists customers (
   updated_at timestamptz default now()
 );
 
+create table if not exists products (
+  id text primary key,
+  name text not null,
+  cost_price numeric not null default 0,
+  sell_price numeric not null default 0,
+  unit text default 'Cái',
+  note text default '',
+  updated_at timestamptz default now()
+);
+
 create table if not exists invoices (
   id text primary key,
   date text not null,
@@ -49,12 +59,14 @@ create table if not exists store_settings (
 );
 
 alter table customers enable row level security;
+alter table products enable row level security;
 alter table invoices enable row level security;
 alter table invoice_items enable row level security;
 alter table payments enable row level security;
 alter table store_settings enable row level security;
 
 create policy "Allow all customers" on customers for all using (true) with check (true);
+create policy "Allow all products" on products for all using (true) with check (true);
 create policy "Allow all invoices" on invoices for all using (true) with check (true);
 create policy "Allow all items" on invoice_items for all using (true) with check (true);
 create policy "Allow all payments" on payments for all using (true) with check (true);
@@ -79,6 +91,7 @@ function doGet() {
   return ContentService.createTextOutput(JSON.stringify({
     ok: true,
     customers: readSheet('Khách hàng'),
+    products: readSheet('Sản phẩm'),
     invoices: readSheet('Hóa đơn'),
     items: readSheet('Tổng hợp'),
     payments: readSheet('Tổng hợp trả hàng'),
@@ -100,6 +113,8 @@ function doPost(e) {
   };
   writeSheet('Khách hàng', ['ID','Tên khách hàng','Ghi chú','update'],
     (payload.customers || []).map(c => [c.id, c.name, c.note, c.updatedAt]));
+  writeSheet('Sản phẩm', ['ID','Tên sản phẩm','Giá vốn','Giá bán','Đơn vị','Ghi chú','update'],
+    (payload.products || []).map(p => [p.id, p.name, p.costPrice, p.sellPrice, p.unit, p.note, p.updatedAt]));
   writeSheet('Hóa đơn', ['Mã hóa đơn','Ngáy bán','Tên khách hàng','Nợ cũ','Ghi chú nợ cũ','Ghi chú','Update'],
     (payload.invoices || []).map(i => [i.id, i.date, i.customerId, i.previousDebt, i.previousDebtDate, i.note, i.updatedAt]));
   writeSheet('Tổng hợp', ['ID','Mã hóa đơn','Tên hàng','Số lượng','Giá bán','Giá gốc','Ngày'],
@@ -129,6 +144,18 @@ export async function pushToSupabase(config: SyncConfig, db: AppDatabase): Promi
       name: c.name,
       note: c.note,
       updated_at: c.updatedAt,
+    }))
+  );
+  await upsert(
+    'products',
+    (db.products ?? []).map((p) => ({
+      id: p.id,
+      name: p.name,
+      cost_price: p.costPrice,
+      sell_price: p.sellPrice,
+      unit: p.unit,
+      note: p.note,
+      updated_at: p.updatedAt,
     }))
   );
   await upsert(
@@ -181,15 +208,16 @@ export async function pushToSupabase(config: SyncConfig, db: AppDatabase): Promi
 export async function pullFromSupabase(config: SyncConfig): Promise<AppDatabase> {
   const supabase = createClient(config.supabaseUrl.trim(), config.supabaseAnonKey.trim());
 
-  const [cRes, iRes, itRes, pRes, sRes] = await Promise.all([
+  const [cRes, prRes, iRes, itRes, pRes, sRes] = await Promise.all([
     supabase.from('customers').select('*'),
+    supabase.from('products').select('*'),
     supabase.from('invoices').select('*'),
     supabase.from('invoice_items').select('*'),
     supabase.from('payments').select('*'),
     supabase.from('store_settings').select('*').limit(1),
   ]);
 
-  for (const r of [cRes, iRes, itRes, pRes, sRes]) {
+  for (const r of [cRes, prRes, iRes, itRes, pRes, sRes]) {
     if (r.error) throw new Error(r.error.message);
   }
 
@@ -200,6 +228,15 @@ export async function pullFromSupabase(config: SyncConfig): Promise<AppDatabase>
       name: String(c.name ?? ''),
       note: String(c.note ?? ''),
       updatedAt: String(c.updated_at ?? new Date().toISOString()),
+    })),
+    products: (prRes.data ?? []).map((p) => ({
+      id: String(p.id),
+      name: String(p.name ?? ''),
+      costPrice: Number(p.cost_price ?? 0),
+      sellPrice: Number(p.sell_price ?? 0),
+      unit: String(p.unit ?? 'Cái'),
+      note: String(p.note ?? ''),
+      updatedAt: String(p.updated_at ?? new Date().toISOString()),
     })),
     invoices: (iRes.data ?? []).map((i) => ({
       id: String(i.id),
@@ -268,6 +305,15 @@ export async function pullFromGoogleSheets(config: SyncConfig): Promise<AppDatab
       name: String(c['Tên khách hàng'] ?? ''),
       note: String(c['Ghi chú'] ?? ''),
       updatedAt: String(c['update'] ?? new Date().toISOString()),
+    })),
+    products: (data.products ?? []).map((p: Record<string, unknown>) => ({
+      id: String(p['ID'] ?? ''),
+      name: String(p['Tên sản phẩm'] ?? ''),
+      costPrice: Number(p['Giá vốn'] ?? 0),
+      sellPrice: Number(p['Giá bán'] ?? 0),
+      unit: String(p['Đơn vị'] ?? 'Cái'),
+      note: String(p['Ghi chú'] ?? ''),
+      updatedAt: String(p['update'] ?? new Date().toISOString()),
     })),
     invoices: (data.invoices ?? []).map((i: Record<string, unknown>) => ({
       id: String(i['Mã hóa đơn'] ?? ''),

@@ -113,9 +113,7 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
             productName: name,
             sellPrice: suggestion.sellPrice,
             costPrice: suggestion.costPrice,
-            priceHint: suggestion.matchedCustomer
-              ? 'Giá gần nhất của khách này'
-              : 'Giá gần nhất của mặt hàng',
+            priceHint: suggestion.source,
           };
         }
         return { ...row, productName: name, priceHint: undefined };

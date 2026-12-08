@@ -15,6 +15,7 @@ export function loadDatabase(): AppDatabase {
     const parsed = JSON.parse(raw) as Partial<AppDatabase>;
     return {
       customers: parsed.customers ?? [],
+      products: parsed.products ?? [],
       invoices: parsed.invoices ?? [],
       items: parsed.items ?? [],
       payments: parsed.payments ?? [],
@@ -32,6 +33,7 @@ export function saveDatabase(db: AppDatabase): void {
 export function clearAllDataKeepingSettings(current: AppDatabase): AppDatabase {
   const emptyDb: AppDatabase = {
     customers: [],
+    products: [],
     invoices: [],
     items: [],
     payments: [],

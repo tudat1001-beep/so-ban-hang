@@ -55,82 +55,79 @@ export const DebtTab: React.FC<DebtTabProps> = ({
   };
 
   return (
-    <div className="space-y-3 pb-24">
-      {/* Thẻ tổng dư nợ toàn bộ */}
-      <div className="rounded-2xl bg-gradient-to-br from-teal-800 to-teal-950 p-4 text-white shadow-sm">
-        <div className="text-xs font-medium text-teal-200">Tổng dư nợ phải thu</div>
-        <div className="mt-1 text-2xl font-extrabold tracking-tight">
-          {formatVND(totalAllDebt)}
+    <div className="space-y-2.5 pb-24">
+      {/* Thẻ tổng dư nợ toàn bộ gọn */}
+      <div className="rounded-xl bg-gradient-to-br from-teal-800 to-teal-950 p-3 text-white shadow-xs">
+        <div className="flex items-baseline justify-between">
+          <span className="text-[11px] font-medium text-teal-200">Tổng dư nợ phải thu</span>
+          <span className="text-[10px] text-teal-200">
+            {summaries.filter((s) => s.debt > 0).length}/{summaries.length} khách nợ
+          </span>
         </div>
-        <div className="mt-1 text-[11px] text-teal-200">
-          {summaries.filter((s) => s.debt > 0).length} khách đang còn nợ / {summaries.length} khách hàng
+        <div className="mt-0.5 text-lg font-extrabold tracking-tight tabular-nums">
+          {formatVND(totalAllDebt)}
         </div>
       </div>
 
       {/* Tìm kiếm + Thêm khách */}
-      <div className="flex gap-2">
+      <div className="flex gap-1.5">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Tìm tên khách hàng..."
-            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pr-4 pl-10 text-sm outline-none focus:border-teal-600"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-3 pl-8 text-xs outline-none focus:border-teal-600"
           />
         </div>
         <button
           type="button"
           onClick={() => setShowAddCustomer(true)}
-          className="flex items-center gap-1.5 rounded-2xl bg-teal-700 px-3.5 py-2.5 text-xs font-semibold text-white shadow-xs active:scale-95"
+          className="flex items-center gap-1 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white shadow-xs active:scale-95"
         >
-          <UserPlus className="h-4 w-4" />
+          <UserPlus className="h-3.5 w-3.5" />
           <span>Thêm KH</span>
         </button>
       </div>
 
       {/* Danh sách khách hàng */}
-      <div className="space-y-2">
+      <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
         {filtered.map((item) => (
           <button
             key={item.customer.id}
             type="button"
             onClick={() => setSelectedCustomerId(item.customer.id)}
-            className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white p-3.5 text-left shadow-xs active:scale-[0.99]"
+            className="flex w-full items-center justify-between p-2.5 text-left active:bg-slate-50"
           >
-            <div className="min-w-0 flex-1 pr-3">
-              <div className="truncate text-sm font-bold text-slate-900">
+            <div className="min-w-0 flex-1 pr-2">
+              <div className="truncate text-[13px] font-bold text-slate-900">
                 {item.customer.name}
               </div>
-              <div className="mt-0.5 truncate text-xs text-slate-500">
-                {item.invoiceCount} đơn hàng
-                {item.lastInvoiceDate ? ` • Gần nhất ${formatDateVN(item.lastInvoiceDate)}` : ''}
+              <div className="mt-0.5 truncate text-[11px] text-slate-500">
+                {item.invoiceCount} đơn
+                {item.lastInvoiceDate ? ` • ${formatDateVN(item.lastInvoiceDate)}` : ''}
+                {item.customer.note ? ` • ${item.customer.note}` : ''}
               </div>
-              {item.customer.note && (
-                <div className="mt-0.5 truncate text-[11px] text-slate-400">
-                  {item.customer.note}
-                </div>
-              )}
             </div>
 
-            <div className="flex items-center gap-1.5">
-              <div className="text-right">
+            <div className="flex items-center gap-1">
+              <div className="text-right tabular-nums">
                 <div
-                  className={`text-sm font-extrabold ${
+                  className={`text-xs font-extrabold ${
                     item.debt > 0 ? 'text-rose-600' : 'text-emerald-700'
                   }`}
                 >
                   {formatVND(item.debt)}
                 </div>
-                <div className="text-[10px] text-slate-400">Dư nợ</div>
               </div>
-              <ChevronRight className="h-4 w-4 text-slate-300" />
+              <ChevronRight className="h-3.5 w-3.5 text-slate-300" />
             </div>
           </button>
         ))}
 
         {filtered.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-10 text-center text-sm text-slate-400">
+          <div className="py-8 text-center text-xs text-slate-400">
             Không tìm thấy khách hàng nào
           </div>
         )}

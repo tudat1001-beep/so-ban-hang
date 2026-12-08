@@ -3,6 +3,8 @@ import {
   CustomerDebtSummary,
   InvoiceComputed,
   InvoiceItem,
+  Product,
+  ProductProfitSummary,
 } from '../types/models';
 import { formatDateVN, formatMonthYearVN } from './format';
 
@@ -82,7 +84,7 @@ export function getSuggestedPrices(
   db: AppDatabase,
   productName: string,
   customerId: string
-): { sellPrice: number; costPrice: number; matchedCustomer: boolean } | null {
+): { sellPrice: number; costPrice: number; source: string } | null {
   const normalized = productName.trim().toLowerCase();
   if (!normalized) return null;
 
@@ -91,8 +93,6 @@ export function getSuggestedPrices(
     .reverse()
     .filter((it) => it.productName.trim().toLowerCase() === normalized);
 
-  if (matchingItems.length === 0) return null;
-
   const sameCustomer = matchingItems.find(
     (it) => invoiceCustomerMap.get(it.invoiceId) === customerId
   );
@@ -100,20 +100,45 @@ export function getSuggestedPrices(
     return {
       sellPrice: sameCustomer.sellPrice,
       costPrice: sameCustomer.costPrice,
-      matchedCustomer: true,
+      source: 'Giá gần nhất của khách này',
     };
   }
 
-  return {
-    sellPrice: matchingItems[0].sellPrice,
-    costPrice: matchingItems[0].costPrice,
-    matchedCustomer: false,
-  };
+  const catalogProduct = (db.products ?? []).find(
+    (p) => p.name.trim().toLowerCase() === normalized
+  );
+  if (catalogProduct) {
+    return {
+      sellPrice: catalogProduct.sellPrice,
+      costPrice: catalogProduct.costPrice,
+      source: 'Giá niêm yết trong Danh mục SP',
+    };
+  }
+
+  if (matchingItems.length > 0) {
+    return {
+      sellPrice: matchingItems[0].sellPrice,
+      costPrice: matchingItems[0].costPrice,
+      source: 'Giá gần nhất của mặt hàng',
+    };
+  }
+
+  return null;
 }
 
 export function getAllProductSuggestions(db: AppDatabase): string[] {
   const seen = new Set<string>();
   const list: string[] = [];
+
+  for (const p of db.products ?? []) {
+    const name = p.name.trim();
+    const key = name.toLowerCase();
+    if (name && !seen.has(key)) {
+      seen.add(key);
+      list.push(name);
+    }
+  }
+
   for (let i = db.items.length - 1; i >= 0; i--) {
     const name = db.items[i].productName.trim();
     const key = name.toLowerCase();
@@ -123,6 +148,66 @@ export function getAllProductSuggestions(db: AppDatabase): string[] {
     }
   }
   return list;
+}
+
+export function computeProductProfits(db: AppDatabase): {
+  summaries: ProductProfitSummary[];
+  totalRevenue: number;
+  totalCost: number;
+  totalProfit: number;
+} {
+  const map = new Map<string, ProductProfitSummary>();
+
+  for (const p of db.products ?? []) {
+    const key = p.name.trim().toLowerCase();
+    map.set(key, {
+      product: p,
+      soldQty: 0,
+      revenue: 0,
+      cost: 0,
+      profit: 0,
+      marginPercent: 0,
+    });
+  }
+
+  for (const it of db.items) {
+    const cleanName = it.productName.trim();
+    if (!cleanName) continue;
+    const key = cleanName.toLowerCase();
+    let entry = map.get(key);
+    if (!entry) {
+      const virtualProduct: Product = {
+        id: `auto_${key}`,
+        name: cleanName,
+        costPrice: it.costPrice,
+        sellPrice: it.sellPrice,
+        unit: 'Cái',
+        note: 'Từ hóa đơn',
+        updatedAt: it.date,
+      };
+      entry = {
+        product: virtualProduct,
+        soldQty: 0,
+        revenue: 0,
+        cost: 0,
+        profit: 0,
+        marginPercent: 0,
+      };
+      map.set(key, entry);
+    }
+    entry.soldQty += it.quantity;
+    entry.revenue += it.sellPrice * it.quantity;
+    entry.cost += it.costPrice * it.quantity;
+    entry.profit = entry.revenue - entry.cost;
+    entry.marginPercent = entry.revenue > 0 ? (entry.profit / entry.revenue) * 100 : 0;
+  }
+
+  const summaries = Array.from(map.values()).sort((a, b) => b.profit - a.profit);
+  const totalRevenue = summaries.reduce((s, x) => s + x.revenue, 0);
+  const totalCost = summaries.reduce((s, x) => s + x.cost, 0);
+  const totalProfit = totalRevenue - totalCost;
+
+  return { summaries, totalRevenue, totalCost, totalProfit };
 }
 
 /**

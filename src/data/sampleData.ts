@@ -25,8 +25,57 @@ export function createSampleDatabase(): AppDatabase {
   const d2 = daysAgo(8);
   const d3 = daysAgo(35);
 
+  const now = new Date().toISOString();
+
   return {
     settings: { ...DEFAULT_STORE_SETTINGS },
+    products: [
+      {
+        id: 'sp_1',
+        name: 'iPhone 14 Pro Max 128GB',
+        costPrice: 16200000,
+        sellPrice: 17500000,
+        unit: 'Máy',
+        note: 'Bản VN/A',
+        updatedAt: now,
+      },
+      {
+        id: 'sp_2',
+        name: 'Samsung S24 Ultra 256GB',
+        costPrice: 19400000,
+        sellPrice: 21000000,
+        unit: 'Máy',
+        note: '',
+        updatedAt: now,
+      },
+      {
+        id: 'sp_3',
+        name: 'Sạc nhanh Anker 45W',
+        costPrice: 320000,
+        sellPrice: 450000,
+        unit: 'Cái',
+        note: 'Phụ kiện',
+        updatedAt: now,
+      },
+      {
+        id: 'sp_4',
+        name: 'Tai nghe AirPods Pro 2',
+        costPrice: 4300000,
+        sellPrice: 4800000,
+        unit: 'Bộ',
+        note: '',
+        updatedAt: now,
+      },
+      {
+        id: 'sp_5',
+        name: 'iPhone 15 Pro 256GB',
+        costPrice: 21300000,
+        sellPrice: 22800000,
+        unit: 'Máy',
+        note: '',
+        updatedAt: now,
+      },
+    ],
     customers: [
       {
         id: 'kh_1',
