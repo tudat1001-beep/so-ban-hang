@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Trash2, UserPlus, X, Sparkles } from 'lucide-react';
+import { Plus, Trash2, UserPlus, X, Sparkles, Search } from 'lucide-react';
 import {
   AppDatabase,
   Customer,
@@ -35,7 +35,6 @@ interface DraftItem {
   quantity: number;
   sellPrice: number;
   costPrice: number;
-  priceHint?: string;
 }
 
 export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
@@ -80,18 +79,24 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
         costPrice: it.costPrice,
       }));
     }
-    return [
-      {
-        id: generateId('it'),
-        productName: '',
-        quantity: 1,
-        sellPrice: 0,
-        costPrice: 0,
-      },
-    ];
+    return [];
   });
 
+  // Popup thêm / sửa sản phẩm
+  const [showItemPopup, setShowItemPopup] = useState(false);
+  const [editingItemIdx, setEditingItemIdx] = useState<number | null>(null);
+  const [popName, setPopName] = useState('');
+  const [popQty, setPopQty] = useState(1);
+  const [popSellPrice, setPopSellPrice] = useState(0);
+  const [popCostPrice, setPopCostPrice] = useState(0);
+  const [popHint, setPopHint] = useState<string | undefined>(undefined);
+
   const productSuggestions = useMemo(() => getAllProductSuggestions(db), [db]);
+  const filteredSuggestions = useMemo(() => {
+    const q = popName.trim().toLowerCase();
+    if (!q) return productSuggestions.slice(0, 8);
+    return productSuggestions.filter((s) => s.toLowerCase().includes(q)).slice(0, 8);
+  }, [productSuggestions, popName]);
 
   const handleCustomerChange = (newId: string) => {
     setCustomerId(newId);
@@ -102,48 +107,63 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
     }
   };
 
-  const handleProductNameChange = (idx: number, name: string) => {
-    setItems((prev) =>
-      prev.map((row, i) => {
-        if (i !== idx) return row;
-        const suggestion = getSuggestedPrices(db, name, customerId);
-        if (suggestion) {
-          return {
-            ...row,
-            productName: name,
-            sellPrice: suggestion.sellPrice,
-            costPrice: suggestion.costPrice,
-            priceHint: suggestion.source,
-          };
-        }
-        return { ...row, productName: name, priceHint: undefined };
-      })
-    );
+  const openAddItemPopup = () => {
+    setEditingItemIdx(null);
+    setPopName('');
+    setPopQty(1);
+    setPopSellPrice(0);
+    setPopCostPrice(0);
+    setPopHint(undefined);
+    setShowItemPopup(true);
   };
 
-  const updateItemField = <K extends keyof DraftItem>(
-    idx: number,
-    field: K,
-    value: DraftItem[K]
-  ) => {
-    setItems((prev) => prev.map((row, i) => (i === idx ? { ...row, [field]: value } : row)));
+  const openEditItemPopup = (idx: number) => {
+    const it = items[idx];
+    setEditingItemIdx(idx);
+    setPopName(it.productName);
+    setPopQty(it.quantity);
+    setPopSellPrice(it.sellPrice);
+    setPopCostPrice(it.costPrice);
+    setPopHint(undefined);
+    setShowItemPopup(true);
   };
 
-  const addItemRow = () => {
-    setItems((prev) => [
-      ...prev,
-      {
-        id: generateId('it'),
-        productName: '',
-        quantity: 1,
-        sellPrice: 0,
-        costPrice: 0,
-      },
-    ]);
+  const handlePickProductName = (name: string) => {
+    setPopName(name);
+    const suggestion = getSuggestedPrices(db, name, customerId);
+    if (suggestion) {
+      setPopSellPrice(suggestion.sellPrice);
+      setPopCostPrice(suggestion.costPrice);
+      setPopHint(suggestion.source);
+    } else {
+      setPopHint(undefined);
+    }
+  };
+
+  const handleSavePopupItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!popName.trim()) {
+      alert('Vui lòng nhập hoặc chọn tên sản phẩm');
+      return;
+    }
+    const nextItem: DraftItem = {
+      id: editingItemIdx !== null ? items[editingItemIdx].id : generateId('it'),
+      productName: popName.trim(),
+      quantity: Math.max(1, popQty || 1),
+      sellPrice: popSellPrice || 0,
+      costPrice: popCostPrice || 0,
+    };
+
+    if (editingItemIdx !== null) {
+      setItems((prev) => prev.map((it, i) => (i === editingItemIdx ? nextItem : it)));
+    } else {
+      setItems((prev) => [...prev, nextItem]);
+    }
+    setShowItemPopup(false);
   };
 
   const removeItemRow = (idx: number) => {
-    setItems((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev));
+    setItems((prev) => prev.filter((_, i) => i !== idx));
   };
 
   const totalAmount = items.reduce((s, it) => s + it.sellPrice * it.quantity, 0);
@@ -175,9 +195,8 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
       return;
     }
 
-    const validItems = items.filter((it) => it.productName.trim() !== '');
-    if (validItems.length === 0) {
-      alert('Vui lòng nhập ít nhất 1 mặt hàng');
+    if (items.length === 0) {
+      alert('Vui lòng bấm "+ Thêm sản phẩm" để thêm ít nhất 1 mặt hàng');
       return;
     }
 
@@ -194,7 +213,7 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
       updatedAt: now,
     };
 
-    const finalItems: InvoiceItem[] = validItems.map((it) => ({
+    const finalItems: InvoiceItem[] = items.map((it) => ({
       id: it.id,
       invoiceId,
       productName: it.productName.trim(),
@@ -225,223 +244,202 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-slate-50">
-      {/* Top Bar */}
-      <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
+      {/* Top Bar gọn */}
+      <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3 py-2">
         <button
           type="button"
           onClick={onClose}
-          className="rounded-full p-1.5 text-slate-500 hover:bg-slate-100"
+          className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
         >
-          <X className="h-5 w-5" />
+          <X className="h-4 w-4" />
         </button>
-        <h2 className="text-base font-bold text-slate-900">
-          {isEditing ? 'Sửa hóa đơn' : 'Tạo hóa đơn mới'}
+        <h2 className="text-sm font-bold text-slate-900">
+          {isEditing ? 'Sửa hóa đơn' : 'Tạo đơn bán hàng'}
         </h2>
         <button
           type="submit"
           form="invoice-form"
-          className="rounded-xl bg-teal-700 px-4 py-1.5 text-sm font-semibold text-white active:scale-95"
+          className="rounded-lg bg-teal-700 px-3 py-1 text-xs font-bold text-white active:scale-95"
         >
-          Lưu
+          Lưu đơn
         </button>
       </div>
 
       <form
         id="invoice-form"
         onSubmit={handleSubmit}
-        className="flex-1 space-y-4 overflow-y-auto px-4 py-4 pb-24"
+        className="flex-1 space-y-2.5 overflow-y-auto px-3 py-2.5 pb-20"
       >
-        {/* Ngày & Khách hàng */}
-        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Ngày bán</label>
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 outline-none focus:border-teal-600"
-              required
-            />
-          </div>
-
-          <div>
-            <div className="mb-1 flex items-center justify-between">
-              <label className="text-xs font-medium text-slate-600">Khách hàng</label>
-              <button
-                type="button"
-                onClick={() => setAddingCustomer((v) => !v)}
-                className="flex items-center gap-1 text-xs font-semibold text-teal-700"
-              >
-                <UserPlus className="h-3.5 w-3.5" />
-                <span>{addingCustomer ? 'Chọn khách có sẵn' : 'Thêm khách mới'}</span>
-              </button>
+        {/* Ngày & Khách hàng gọn */}
+        <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-2.5 shadow-xs">
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <label className="mb-0.5 block text-[11px] font-medium text-slate-600">
+                Ngày bán
+              </label>
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-900 outline-none focus:border-teal-600"
+                required
+              />
             </div>
 
-            {addingCustomer ? (
-              <div className="space-y-2 rounded-xl bg-teal-50/60 p-2.5">
+            <div className="col-span-2">
+              <div className="mb-0.5 flex items-center justify-between">
+                <label className="text-[11px] font-medium text-slate-600">Khách hàng</label>
+                <button
+                  type="button"
+                  onClick={() => setAddingCustomer((v) => !v)}
+                  className="flex items-center gap-0.5 text-[11px] font-semibold text-teal-700"
+                >
+                  <UserPlus className="h-3 w-3" />
+                  <span>{addingCustomer ? 'Chọn sẵn' : 'Khách mới'}</span>
+                </button>
+              </div>
+
+              {addingCustomer ? (
                 <input
                   type="text"
-                  placeholder="Tên khách hàng mới *"
+                  placeholder="Tên khách mới *"
                   value={newCustomerName}
                   onChange={(e) => setNewCustomerName(e.target.value)}
-                  className="w-full rounded-xl border border-teal-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-600"
+                  className="w-full rounded-lg border border-teal-300 bg-teal-50/40 px-2 py-1.5 text-xs outline-none focus:border-teal-600"
                 />
-                <input
-                  type="text"
-                  placeholder="Ghi chú khách (SĐT, địa chỉ...)"
-                  value={newCustomerNote}
-                  onChange={(e) => setNewCustomerNote(e.target.value)}
-                  className="w-full rounded-xl border border-teal-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-600"
-                />
-              </div>
-            ) : (
-              <select
-                value={customerId}
-                onChange={(e) => handleCustomerChange(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 outline-none focus:border-teal-600"
-              >
-                <option value="">-- Chọn khách hàng --</option>
-                {db.customers.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            )}
+              ) : (
+                <select
+                  value={customerId}
+                  onChange={(e) => handleCustomerChange(e.target.value)}
+                  className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-900 outline-none focus:border-teal-600"
+                >
+                  <option value="">-- Chọn khách hàng --</option>
+                  {db.customers.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          {addingCustomer && (
+            <input
+              type="text"
+              placeholder="Ghi chú khách (SĐT, địa chỉ...)"
+              value={newCustomerNote}
+              onChange={(e) => setNewCustomerNote(e.target.value)}
+              className="w-full rounded-lg border border-teal-200 bg-teal-50/30 px-2 py-1.5 text-xs outline-none focus:border-teal-600"
+            />
+          )}
+
+          <div className="grid grid-cols-2 gap-2">
             <CurrencyInput
               label="Nợ cũ tự động"
               value={previousDebt}
               onChange={setPreviousDebt}
-              helperText={
-                previousDebtDate ? `Từ đơn ngày ${previousDebtDate}` : undefined
-              }
+              helperText={previousDebtDate ? `Đơn ${previousDebtDate}` : undefined}
             />
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600">
-                Ghi chú đơn hàng
+              <label className="mb-0.5 block text-[11px] font-medium text-slate-600">
+                Ghi chú đơn
               </label>
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="VD: Giao chiều..."
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-teal-600"
+                className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-teal-600"
               />
             </div>
           </div>
         </div>
 
-        {/* Danh sách mặt hàng */}
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between px-1">
-            <h3 className="text-sm font-bold text-slate-800">
-              Danh sách mặt hàng ({items.length})
+        {/* Bảng mặt hàng bán gọn + nút mở Popup */}
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="flex items-center justify-between border-b border-slate-100 px-2.5 py-2">
+            <h3 className="text-xs font-bold text-slate-800">
+              Sản phẩm bán ({items.length})
             </h3>
             <button
               type="button"
-              onClick={addItemRow}
-              className="flex items-center gap-1 rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800"
+              onClick={openAddItemPopup}
+              className="flex items-center gap-1 rounded-lg bg-teal-700 px-2.5 py-1 text-[11px] font-bold text-white active:scale-95"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>Thêm dòng</span>
+              <span>Thêm sản phẩm</span>
             </button>
           </div>
 
-          <datalist id="product-suggestions">
-            {productSuggestions.map((name) => (
-              <option key={name} value={name} />
-            ))}
-          </datalist>
-
-          {items.map((item, idx) => (
-            <div
-              key={item.id}
-              className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs"
+          {items.length === 0 ? (
+            <button
+              type="button"
+              onClick={openAddItemPopup}
+              className="w-full py-6 text-center text-xs text-slate-400 hover:bg-slate-50"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500">Mặt hàng #{idx + 1}</span>
-                {items.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => removeItemRow(idx)}
-                    className="rounded-lg p-1 text-rose-500 hover:bg-rose-50"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                )}
-              </div>
-
-              <div>
-                <input
-                  type="text"
-                  list="product-suggestions"
-                  value={item.productName}
-                  onChange={(e) => handleProductNameChange(idx, e.target.value)}
-                  placeholder="Nhập hoặc chọn tên hàng..."
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 outline-none focus:border-teal-600"
-                />
-                {item.priceHint && (
-                  <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-teal-700">
-                    <Sparkles className="h-3 w-3" />
-                    <span>{item.priceHint}</span>
-                  </p>
-                )}
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600">
-                    Số lượng
-                  </label>
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    value={item.quantity}
-                    onChange={(e) =>
-                      updateItemField(idx, 'quantity', Math.max(1, Number(e.target.value) || 1))
-                    }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-center font-semibold text-slate-900 outline-none focus:border-teal-600"
-                  />
-                </div>
-                <CurrencyInput
-                  label="Giá bán"
-                  value={item.sellPrice}
-                  onChange={(v) => updateItemField(idx, 'sellPrice', v)}
-                />
-                <CurrencyInput
-                  label="Giá gốc"
-                  value={item.costPrice}
-                  onChange={(v) => updateItemField(idx, 'costPrice', v)}
-                />
-              </div>
-
-              <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-1.5 text-xs">
-                <span className="text-slate-500">
-                  Thành tiền:{' '}
-                  <strong className="text-slate-900">
-                    {formatVND(item.sellPrice * item.quantity)}
-                  </strong>
-                </span>
-                <span className="text-slate-500">
-                  Lãi:{' '}
-                  <strong className="text-emerald-700">
-                    {formatVND((item.sellPrice - item.costPrice) * item.quantity)}
-                  </strong>
-                </span>
-              </div>
-            </div>
-          ))}
+              Chưa có sản phẩm. Bấm <strong className="text-teal-700">+ Thêm sản phẩm</strong> để chọn hàng bán.
+            </button>
+          ) : (
+            <table className="w-full table-fixed text-left text-[11px] tabular-nums">
+              <thead className="bg-slate-50 text-[10px] font-semibold text-slate-500">
+                <tr>
+                  <th className="w-[40%] px-2 py-1.5">Tên hàng</th>
+                  <th className="w-[10%] px-1 py-1.5 text-center">SL</th>
+                  <th className="w-[21%] px-1 py-1.5 text-right">Đơn giá</th>
+                  <th className="w-[21%] px-1 py-1.5 text-right">Thành tiền</th>
+                  <th className="w-[8%] px-1 py-1.5"></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {items.map((it, idx) => (
+                  <tr key={it.id} className="active:bg-slate-50">
+                    <td
+                      onClick={() => openEditItemPopup(idx)}
+                      className="cursor-pointer truncate px-2 py-2 font-semibold text-slate-900"
+                    >
+                      {it.productName}
+                    </td>
+                    <td
+                      onClick={() => openEditItemPopup(idx)}
+                      className="cursor-pointer px-1 py-2 text-center text-slate-700"
+                    >
+                      {it.quantity}
+                    </td>
+                    <td
+                      onClick={() => openEditItemPopup(idx)}
+                      className="cursor-pointer px-1 py-2 text-right text-slate-600"
+                    >
+                      {formatVND(it.sellPrice, false)}
+                    </td>
+                    <td
+                      onClick={() => openEditItemPopup(idx)}
+                      className="cursor-pointer px-1 py-2 text-right font-bold text-slate-900"
+                    >
+                      {formatVND(it.sellPrice * it.quantity, false)}
+                    </td>
+                    <td className="px-1 py-2 text-center">
+                      <button
+                        type="button"
+                        onClick={() => removeItemRow(idx)}
+                        className="rounded p-0.5 text-rose-500 hover:bg-rose-50"
+                        aria-label="Xóa dòng"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
 
         {/* Thanh toán ngay nếu tạo mới */}
         {!isEditing && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
+          <div className="rounded-xl border border-slate-200 bg-white p-2.5 shadow-xs">
             <CurrencyInput
-              label="Khách thanh toán ngay (nếu có)"
+              label="Khách trả ngay (nếu có)"
               value={paidNow}
               onChange={setPaidNow}
               helperText={
@@ -453,24 +451,144 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
           </div>
         )}
 
-        {/* Tổng kết nổi bật */}
-        <div className="rounded-2xl bg-teal-900 p-4 text-white shadow-sm">
-          <div className="flex justify-between text-xs text-teal-100">
-            <span>Tổng tiền hàng:</span>
-            <span className="font-semibold text-white">{formatVND(totalAmount)}</span>
+        {/* Tổng kết gọn */}
+        <div className="rounded-xl bg-teal-900 p-3 text-white shadow-xs tabular-nums">
+          <div className="flex justify-between text-[11px] text-teal-100">
+            <span>Tiền hàng ({items.length} món):</span>
+            <span className="font-bold text-white">{formatVND(totalAmount)}</span>
           </div>
-          <div className="mt-1 flex justify-between text-xs text-teal-100">
+          <div className="mt-0.5 flex justify-between text-[11px] text-teal-100">
             <span>Lãi dự kiến:</span>
-            <span className="font-semibold text-emerald-300">{formatVND(totalProfit)}</span>
+            <span className="font-bold text-emerald-300">+{formatVND(totalProfit)}</span>
           </div>
           {!isEditing && (
-            <div className="mt-2 flex justify-between border-t border-teal-700 pt-2 text-sm font-bold">
+            <div className="mt-1.5 flex justify-between border-t border-teal-700 pt-1.5 text-xs font-extrabold">
               <span>Còn lại sau đơn này:</span>
               <span>{formatVND(totalAmount + previousDebt - paidNow)}</span>
             </div>
           )}
         </div>
       </form>
+
+      {/* POPUP Thêm / Sửa sản phẩm */}
+      {showItemPopup && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3">
+          <form
+            onSubmit={handleSavePopupItem}
+            className="w-full max-w-sm space-y-2.5 rounded-2xl bg-white p-3.5 shadow-xl"
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h3 className="text-xs font-bold text-slate-900">
+                {editingItemIdx !== null ? 'Sửa sản phẩm' : 'Thêm sản phẩm vào đơn'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowItemPopup(false)}
+                className="rounded-full p-1 text-slate-400 hover:bg-slate-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div>
+              <label className="mb-0.5 block text-[11px] font-medium text-slate-600">
+                Tên sản phẩm *
+              </label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  autoFocus
+                  value={popName}
+                  onChange={(e) => handlePickProductName(e.target.value)}
+                  placeholder="Gõ tên hoặc chọn nhanh bên dưới..."
+                  className="w-full rounded-lg border border-slate-200 py-1.5 pr-2.5 pl-8 text-xs font-medium outline-none focus:border-teal-600"
+                />
+              </div>
+              {popHint && (
+                <p className="mt-0.5 flex items-center gap-1 text-[10px] font-medium text-teal-700">
+                  <Sparkles className="h-3 w-3" />
+                  <span>{popHint}</span>
+                </p>
+              )}
+            </div>
+
+            {/* Danh sách chọn nhanh sản phẩm 1 chạm */}
+            {filteredSuggestions.length > 0 && (
+              <div className="flex max-h-24 flex-wrap gap-1 overflow-y-auto rounded-lg bg-slate-50 p-1.5">
+                {filteredSuggestions.map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() => handlePickProductName(name)}
+                    className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition ${
+                      popName.trim().toLowerCase() === name.toLowerCase()
+                        ? 'border-teal-700 bg-teal-700 text-white'
+                        : 'border-slate-200 bg-white text-slate-700'
+                    }`}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <label className="mb-0.5 block text-[11px] font-medium text-slate-600">
+                  Số lượng
+                </label>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  value={popQty}
+                  onChange={(e) => setPopQty(Math.max(1, Number(e.target.value) || 1))}
+                  className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-center text-xs font-bold outline-none focus:border-teal-600"
+                />
+              </div>
+              <CurrencyInput
+                label="Giá bán"
+                value={popSellPrice}
+                onChange={setPopSellPrice}
+              />
+              <CurrencyInput
+                label="Giá gốc"
+                value={popCostPrice}
+                onChange={setPopCostPrice}
+              />
+            </div>
+
+            <div className="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] tabular-nums">
+              <span className="text-slate-500">
+                Thành tiền:{' '}
+                <strong className="text-slate-900">
+                  {formatVND(popSellPrice * popQty)}
+                </strong>
+              </span>
+              <span className="text-slate-500">
+                Lãi:{' '}
+                <strong
+                  className={
+                    popSellPrice - popCostPrice >= 0
+                      ? 'text-emerald-700'
+                      : 'text-rose-600'
+                  }
+                >
+                  {formatVND((popSellPrice - popCostPrice) * popQty)}
+                </strong>
+              </span>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-teal-700 py-2 text-xs font-bold text-white active:scale-[0.99]"
+            >
+              {editingItemIdx !== null ? 'Cập nhật sản phẩm' : 'Thêm vào đơn'}
+            </button>
+          </form>
+        </div>
+      )}
     </div>
   );
 };
