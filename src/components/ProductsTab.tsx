@@ -159,23 +159,31 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
         ))}
       </div>
 
-      {/* Bảng sản phẩm gọn vừa khít màn hình điện thoại */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      {/* Bảng sản phẩm nền trắng kẻ ô lưới sắc nét */}
+      <div className="bg-white p-2 rounded-xl border border-slate-200 shadow-xs">
         {filtered.length === 0 ? (
           <div className="py-8 text-center text-xs text-slate-400">
             Chưa có sản phẩm nào. Bấm <strong>+ Thêm SP</strong> hoặc lập hóa đơn mới.
           </div>
         ) : (
-          <table className="w-full table-fixed text-left text-[11px] tabular-nums">
-            <thead className="bg-slate-50 text-[10px] font-semibold text-slate-500">
-              <tr>
-                <th className="w-[37%] px-2 py-1.5">Sản phẩm (SL)</th>
-                <th className="w-[21%] px-1 py-1.5 text-right">Vốn</th>
-                <th className="w-[21%] px-1 py-1.5 text-right">Bán</th>
-                <th className="w-[21%] px-2 py-1.5 text-right">Tổng lãi</th>
+          <table className="w-full table-fixed border-collapse border border-slate-500 text-left text-[11px] tabular-nums">
+            <thead>
+              <tr className="bg-white font-bold text-slate-950">
+                <th className="w-[37%] border border-slate-500 px-1.5 py-1.5">
+                  Tên sản phẩm (SL)
+                </th>
+                <th className="w-[21%] border border-slate-500 px-1 py-1.5 text-right">
+                  Vốn
+                </th>
+                <th className="w-[21%] border border-slate-500 px-1 py-1.5 text-right">
+                  Bán
+                </th>
+                <th className="w-[21%] border border-slate-500 px-1.5 py-1.5 text-right">
+                  Tổng lãi
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {filtered.map(({ product, soldQty, profit }) => {
                 const unitProfit = product.sellPrice - product.costPrice;
                 const isLoss = profit < 0 || (soldQty === 0 && unitProfit < 0);
@@ -183,27 +191,27 @@ export const ProductsTab: React.FC<ProductsTabProps> = ({
                   <tr
                     key={product.id}
                     onClick={() => openEdit(product)}
-                    className="cursor-pointer active:bg-teal-50/70"
+                    className="cursor-pointer bg-white active:bg-slate-50"
                   >
-                    <td className="px-2 py-2">
-                      <div className="truncate font-semibold text-slate-900">
+                    <td className="border border-slate-500 px-1.5 py-1.5">
+                      <div className="truncate font-semibold text-slate-950">
                         {product.name}
                       </div>
-                      <div className="text-[10px] text-slate-400">
-                        Đã bán: <strong className="text-slate-600">{soldQty}</strong>{' '}
+                      <div className="text-[10px] text-slate-500">
+                        Đã bán: <strong className="text-slate-800">{soldQty}</strong>{' '}
                         {product.unit || 'Cái'}
                       </div>
                     </td>
-                    <td className="px-1 py-2 text-right text-slate-500">
+                    <td className="border border-slate-500 px-1 py-1.5 text-right text-slate-800">
                       {formatVND(product.costPrice, false)}
                     </td>
-                    <td className="px-1 py-2 text-right font-medium text-slate-800">
+                    <td className="border border-slate-500 px-1 py-1.5 text-right font-medium text-slate-950">
                       {formatVND(product.sellPrice, false)}
                     </td>
-                    <td className="px-2 py-2 text-right">
+                    <td className="border border-slate-500 px-1.5 py-1.5 text-right">
                       <div
                         className={`font-bold ${
-                          isLoss ? 'text-rose-600' : 'text-emerald-700'
+                          isLoss ? 'text-red-600' : 'text-emerald-700'
                         }`}
                       >
                         {soldQty > 0

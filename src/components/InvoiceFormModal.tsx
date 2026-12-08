@@ -381,57 +381,81 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
               Chưa có sản phẩm. Bấm <strong className="text-teal-700">+ Thêm sản phẩm</strong> để chọn hàng bán.
             </button>
           ) : (
-            <table className="w-full table-fixed text-left text-[11px] tabular-nums">
-              <thead className="bg-slate-50 text-[10px] font-semibold text-slate-500">
-                <tr>
-                  <th className="w-[40%] px-2 py-1.5">Tên hàng</th>
-                  <th className="w-[10%] px-1 py-1.5 text-center">SL</th>
-                  <th className="w-[21%] px-1 py-1.5 text-right">Đơn giá</th>
-                  <th className="w-[21%] px-1 py-1.5 text-right">Thành tiền</th>
-                  <th className="w-[8%] px-1 py-1.5"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {items.map((it, idx) => (
-                  <tr key={it.id} className="active:bg-slate-50">
-                    <td
-                      onClick={() => openEditItemPopup(idx)}
-                      className="cursor-pointer truncate px-2 py-2 font-semibold text-slate-900"
-                    >
-                      {it.productName}
-                    </td>
-                    <td
-                      onClick={() => openEditItemPopup(idx)}
-                      className="cursor-pointer px-1 py-2 text-center text-slate-700"
-                    >
-                      {it.quantity}
-                    </td>
-                    <td
-                      onClick={() => openEditItemPopup(idx)}
-                      className="cursor-pointer px-1 py-2 text-right text-slate-600"
-                    >
-                      {formatVND(it.sellPrice, false)}
-                    </td>
-                    <td
-                      onClick={() => openEditItemPopup(idx)}
-                      className="cursor-pointer px-1 py-2 text-right font-bold text-slate-900"
-                    >
-                      {formatVND(it.sellPrice * it.quantity, false)}
-                    </td>
-                    <td className="px-1 py-2 text-center">
-                      <button
-                        type="button"
-                        onClick={() => removeItemRow(idx)}
-                        className="rounded p-0.5 text-rose-500 hover:bg-rose-50"
-                        aria-label="Xóa dòng"
+            <div className="p-2">
+              <table className="w-full border-collapse border border-slate-500 text-left text-[11px] tabular-nums">
+                <thead>
+                  <tr className="bg-white font-bold text-slate-950">
+                    <th className="w-[38%] border border-slate-500 px-1.5 py-1">
+                      Tên mặt hàng
+                    </th>
+                    <th className="w-[10%] border border-slate-500 px-1 py-1 text-center">
+                      SL
+                    </th>
+                    <th className="w-[21%] border border-slate-500 px-1 py-1 text-right">
+                      Đơn giá
+                    </th>
+                    <th className="w-[23%] border border-slate-500 px-1 py-1 text-right">
+                      Thành tiền
+                    </th>
+                    <th className="w-[8%] border border-slate-500 px-1 py-1"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((it, idx) => (
+                    <tr key={it.id} className="bg-white active:bg-slate-50">
+                      <td
+                        onClick={() => openEditItemPopup(idx)}
+                        className="cursor-pointer border border-slate-500 px-1.5 py-1.5 font-medium text-slate-950"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                        <div className="truncate">{it.productName}</div>
+                      </td>
+                      <td
+                        onClick={() => openEditItemPopup(idx)}
+                        className="cursor-pointer border border-slate-500 px-1 py-1.5 text-center font-medium text-slate-950"
+                      >
+                        {it.quantity}
+                      </td>
+                      <td
+                        onClick={() => openEditItemPopup(idx)}
+                        className="cursor-pointer border border-slate-500 px-1 py-1.5 text-right text-slate-900"
+                      >
+                        {formatVND(it.sellPrice, false)}
+                      </td>
+                      <td
+                        onClick={() => openEditItemPopup(idx)}
+                        className="cursor-pointer border border-slate-500 px-1 py-1.5 text-right font-bold text-red-600"
+                      >
+                        {formatVND(it.sellPrice * it.quantity, false)}
+                      </td>
+                      <td className="border border-slate-500 px-1 py-1.5 text-center">
+                        <button
+                          type="button"
+                          onClick={() => removeItemRow(idx)}
+                          className="rounded p-0.5 text-rose-500 hover:bg-rose-50"
+                          aria-label="Xóa dòng"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  <tr className="bg-white">
+                    <td
+                      colSpan={3}
+                      className="border border-slate-500 px-1.5 py-1 font-bold text-red-600"
+                    >
+                      Thành tiền:
+                    </td>
+                    <td
+                      colSpan={2}
+                      className="border border-slate-500 px-1.5 py-1 text-right font-extrabold text-red-600"
+                    >
+                      {formatVND(totalAmount, false)}
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
 
