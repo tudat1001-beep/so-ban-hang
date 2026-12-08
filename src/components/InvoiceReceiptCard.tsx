@@ -60,7 +60,6 @@ export const InvoiceReceiptCard: React.FC<InvoiceReceiptCardProps> = ({
           files: [file],
         });
       } else {
-        // Fallback tải ảnh nếu trình duyệt desktop không hỗ trợ Web Share files
         const link = document.createElement('a');
         link.download = file.name;
         link.href = dataUrl;
@@ -82,122 +81,145 @@ export const InvoiceReceiptCard: React.FC<InvoiceReceiptCardProps> = ({
   };
 
   return (
-    <div className="space-y-3">
-      {/* Khung phiếu hóa đơn chuẩn để xuất PNG / in PDF */}
+    <div className="space-y-2.5">
+      {/* Khung phiếu hóa đơn nền trắng, kẻ ô lưới sắc nét giống mẫu AppSheet */}
       <div
         ref={receiptRef}
-        className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-xs"
+        className="border border-slate-300 bg-white p-3 text-slate-950 shadow-xs"
       >
-        {/* Header cửa hàng */}
-        <div className="border-b border-dashed border-slate-300 pb-3 text-center">
-          <h3 className="text-base font-extrabold uppercase tracking-wide text-teal-800">
+        {/* Thông tin cửa hàng + STK */}
+        <div className="text-center">
+          <div className="text-xs font-extrabold uppercase text-slate-900">
             {settings.name || 'CỬA HÀNG'}
-          </h3>
-          {settings.address && (
-            <p className="mt-0.5 text-[11px] text-slate-600">{settings.address}</p>
-          )}
-          {settings.phone && (
-            <p className="text-[11px] font-medium text-slate-700">ĐT: {settings.phone}</p>
+          </div>
+          {(settings.address || settings.phone) && (
+            <div className="text-[10px] text-slate-600">
+              {settings.address}
+              {settings.address && settings.phone ? ' • ' : ''}
+              {settings.phone ? `ĐT: ${settings.phone}` : ''}
+            </div>
           )}
           {(settings.bankName || settings.bankAccount) && (
-            <div className="mt-1.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-700">
-              <span className="font-semibold">{settings.bankName}</span>
-              {settings.bankAccount ? ` • STK: ${settings.bankAccount}` : ''}
-              {settings.accountHolder ? ` • ${settings.accountHolder}` : ''}
+            <div className="text-[10px] font-semibold text-slate-800">
+              {settings.bankName}
+              {settings.bankAccount ? ` - STK: ${settings.bankAccount}` : ''}
+              {settings.accountHolder ? ` (${settings.accountHolder})` : ''}
             </div>
           )}
         </div>
 
-        {/* Tiêu đề phiếu */}
-        <div className="my-3 flex items-center justify-between text-xs">
-          <div>
-            <div className="text-[11px] uppercase tracking-wider text-slate-400">Khách hàng</div>
-            <div className="text-sm font-bold text-slate-900">{invoice.customerName}</div>
-          </div>
-          <div className="text-right">
-            <div className="text-[11px] uppercase tracking-wider text-slate-400">Ngày bán</div>
-            <div className="font-semibold text-slate-800">{formatDateVN(invoice.date)}</div>
-          </div>
+        <div className="my-2 border-t border-dashed border-slate-400" />
+
+        {/* Ngày bán & Tên KH */}
+        <div className="mb-1.5 space-y-0.5 text-xs font-bold text-slate-950">
+          <div>Ngày bán: {formatDateVN(invoice.date)}</div>
+          <div>Tên KH: {invoice.customerName}</div>
         </div>
 
-        {/* Bảng mặt hàng */}
-        <div className="overflow-hidden rounded-xl border border-slate-200">
-          <table className="w-full border-collapse text-xs">
-            <thead>
-              <tr className="bg-slate-100 text-[11px] font-semibold text-slate-600">
-                <th className="px-2 py-2 text-left">Mặt hàng</th>
-                <th className="px-1.5 py-2 text-center">SL</th>
-                <th className="px-2 py-2 text-right">Đơn giá</th>
-                <th className="px-2 py-2 text-right">Thành tiền</th>
+        {/* Bảng kẻ ô lưới đầy đủ giống mẫu */}
+        <table className="w-full border-collapse border border-slate-500 text-[11px] tabular-nums">
+          <thead>
+            <tr className="bg-white font-bold text-slate-950">
+              <th className="w-[15%] border border-slate-500 px-1 py-1 text-left">Ngày</th>
+              <th className="w-[37%] border border-slate-500 px-1.5 py-1 text-left">
+                Tên mặt hàng
+              </th>
+              <th className="w-[8%] border border-slate-500 px-1 py-1 text-center">SL</th>
+              <th className="w-[19%] border border-slate-500 px-1.5 py-1 text-right">
+                Đơn giá
+              </th>
+              <th className="w-[21%] border border-slate-500 px-1.5 py-1 text-right">
+                Thành tiền
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {invoice.items.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={5}
+                  className="border border-slate-500 px-2 py-3 text-center text-slate-400"
+                >
+                  Chưa có mặt hàng nào
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {invoice.items.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="px-2 py-4 text-center text-slate-400">
-                    Chưa có mặt hàng nào
+            ) : (
+              invoice.items.map((item) => (
+                <tr key={item.id}>
+                  <td className="border border-slate-500 px-1 py-1 text-[10px] text-slate-700">
+                    {formatDateVN(item.date || invoice.date).slice(0, 5)}
+                  </td>
+                  <td className="border border-slate-500 px-1.5 py-1 font-medium text-slate-950">
+                    {item.productName}
+                  </td>
+                  <td className="border border-slate-500 px-1 py-1 text-center font-medium text-slate-950">
+                    {item.quantity}
+                  </td>
+                  <td className="border border-slate-500 px-1.5 py-1 text-right text-slate-900">
+                    {formatVND(item.sellPrice, false)}
+                  </td>
+                  <td className="border border-slate-500 px-1.5 py-1 text-right font-bold text-red-600">
+                    {formatVND(item.sellPrice * item.quantity, false)}
                   </td>
                 </tr>
-              ) : (
-                invoice.items.map((item, idx) => (
-                  <tr key={item.id}>
-                    <td className="px-2 py-2 font-medium text-slate-800">
-                      <span className="mr-1 text-[10px] text-slate-400">{idx + 1}.</span>
-                      {item.productName}
-                    </td>
-                    <td className="px-1.5 py-2 text-center text-slate-700">{item.quantity}</td>
-                    <td className="px-2 py-2 text-right text-slate-600">
-                      {formatVND(item.sellPrice, false)}
-                    </td>
-                    <td className="px-2 py-2 text-right font-semibold text-slate-900">
-                      {formatVND(item.sellPrice * item.quantity, false)}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+              ))
+            )}
 
-        {/* Tổng hợp tiền */}
-        <div className="mt-3 space-y-1.5 border-t border-dashed border-slate-300 pt-3 text-xs">
-          <div className="flex justify-between text-slate-600">
-            <span>Tổng tiền hàng:</span>
-            <span className="font-semibold text-slate-900">{formatVND(invoice.totalAmount)}</span>
-          </div>
-          {invoice.previousDebt > 0 && (
-            <div className="flex justify-between text-slate-600">
-              <span>
+            {/* 4 dòng tổng kết liền trong bảng lưới */}
+            <tr>
+              <td
+                colSpan={4}
+                className="border border-slate-500 px-1.5 py-1 font-bold text-red-600"
+              >
+                Thành tiền:
+              </td>
+              <td className="border border-slate-500 px-1.5 py-1 text-right font-bold text-slate-950">
+                {formatVND(invoice.totalAmount, false)}
+              </td>
+            </tr>
+            <tr>
+              <td
+                colSpan={4}
+                className="border border-slate-500 px-1.5 py-1 font-bold text-red-600"
+              >
                 Nợ cũ{invoice.previousDebtDate ? ` (${invoice.previousDebtDate})` : ''}:
-              </span>
-              <span className="font-semibold text-amber-700">
-                {formatVND(invoice.previousDebt)}
-              </span>
-            </div>
-          )}
-          <div className="flex justify-between text-slate-600">
-            <span>Đã thanh toán:</span>
-            <span className="font-semibold text-emerald-700">
-              {formatVND(invoice.paidAmount)}
-            </span>
-          </div>
-          <div className="flex items-baseline justify-between border-t border-slate-200 pt-2 text-sm">
-            <span className="font-bold text-slate-800">Còn lại:</span>
-            <span
-              className={`text-base font-extrabold ${
-                invoice.remaining > 0 ? 'text-rose-600' : 'text-emerald-700'
-              }`}
-            >
-              {formatVND(invoice.remaining)}
-            </span>
-          </div>
-          <p className="rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] italic text-slate-600">
-            Bằng chữ: <span className="font-medium text-slate-800">{numberToVietnameseWords(invoice.remaining)}</span>
-          </p>
-          {invoice.note && (
-            <p className="text-[11px] text-slate-500">Ghi chú: {invoice.note}</p>
-          )}
+              </td>
+              <td className="border border-slate-500 px-1.5 py-1 text-right font-medium text-slate-800">
+                {formatVND(invoice.previousDebt, false)}
+              </td>
+            </tr>
+            <tr>
+              <td
+                colSpan={4}
+                className="border border-slate-500 px-1.5 py-1 font-bold text-red-600"
+              >
+                Đã thanh toán:
+              </td>
+              <td className="border border-slate-500 px-1.5 py-1 text-right font-medium text-slate-800">
+                {formatVND(invoice.paidAmount, false)}
+              </td>
+            </tr>
+            <tr>
+              <td
+                colSpan={4}
+                className="border border-slate-500 px-1.5 py-1 font-extrabold text-red-600"
+              >
+                Còn nợ lại:
+              </td>
+              <td className="border border-slate-500 px-1.5 py-1 text-right font-extrabold text-red-600">
+                {formatVND(invoice.remaining, false)}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        {/* Bằng chữ */}
+        <div className="mt-1.5 text-[11px] font-bold text-slate-900">
+          Bằng chữ: {numberToVietnameseWords(invoice.remaining)}
         </div>
+        {invoice.note && (
+          <div className="mt-0.5 text-[10px] text-slate-600">Ghi chú: {invoice.note}</div>
+        )}
       </div>
 
       {/* Thanh nút thao tác nhanh gửi Zalo / tải ảnh / in */}
@@ -206,26 +228,26 @@ export const InvoiceReceiptCard: React.FC<InvoiceReceiptCardProps> = ({
           type="button"
           disabled={busy}
           onClick={handleShare}
-          className="flex items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-3 py-2.5 text-xs font-semibold text-white shadow-xs active:scale-[0.98] disabled:opacity-60"
+          className="flex items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white shadow-xs active:scale-[0.98] disabled:opacity-60"
         >
-          <Share2 className="h-4 w-4" />
+          <Share2 className="h-3.5 w-3.5" />
           <span>Gửi Zalo</span>
         </button>
         <button
           type="button"
           disabled={busy}
           onClick={handleDownloadPng}
-          className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 shadow-xs active:scale-[0.98] disabled:opacity-60"
+          className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs active:scale-[0.98] disabled:opacity-60"
         >
-          <Download className="h-4 w-4" />
+          <Download className="h-3.5 w-3.5" />
           <span>Tải PNG</span>
         </button>
         <button
           type="button"
           onClick={() => window.print()}
-          className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 shadow-xs active:scale-[0.98]"
+          className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs active:scale-[0.98]"
         >
-          <Printer className="h-4 w-4" />
+          <Printer className="h-3.5 w-3.5" />
           <span>In / PDF</span>
         </button>
       </div>
@@ -234,7 +256,7 @@ export const InvoiceReceiptCard: React.FC<InvoiceReceiptCardProps> = ({
         <button
           type="button"
           onClick={handleCopyStk}
-          className="no-print flex w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-2 text-xs font-medium text-teal-800 active:scale-[0.99]"
+          className="no-print flex w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-1.5 text-xs font-medium text-teal-800 active:scale-[0.99]"
         >
           {copiedStk ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
           <span>
