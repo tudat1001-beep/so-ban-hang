@@ -10,6 +10,7 @@ import {
   Trash2,
   RotateCcw,
   FileJson,
+  BookOpen,
 } from 'lucide-react';
 import { AppDatabase, StoreSettings, SyncConfig, SyncMode } from '../types/models';
 import {
@@ -371,6 +372,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {section === 'backup' && (
           <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <a
+              href="./huong-dan.html"
+              target="_blank"
+              rel="noreferrer"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50 py-3 text-xs font-bold text-teal-800"
+            >
+              <BookOpen className="h-4 w-4" />
+              <span>Xem hướng dẫn sử dụng (có hình ảnh)</span>
+            </a>
+
             <button
               type="button"
               onClick={handleExportJson}
