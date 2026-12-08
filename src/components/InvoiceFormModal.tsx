@@ -15,6 +15,7 @@ import {
   getSuggestedPrices,
 } from '../utils/calculations';
 import { CurrencyInput } from './CurrencyInput';
+import { InvoiceReceiptCard } from './InvoiceReceiptCard';
 
 interface InvoiceFormModalProps {
   db: AppDatabase;
@@ -171,6 +172,57 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
   const totalAmount = items.reduce((s, it) => s + it.sellPrice * it.quantity, 0);
   const totalCost = items.reduce((s, it) => s + it.costPrice * it.quantity, 0);
   const totalProfit = totalAmount - totalCost;
+
+  const previewInvoice: InvoiceComputed = useMemo(() => {
+    const customerName = addingCustomer
+      ? newCustomerName.trim() || 'Khách hàng mới'
+      : db.customers.find((c) => c.id === customerId)?.name || 'Khách hàng';
+    const existingPaid = editingInvoice?.paidAmount ?? 0;
+    const paidAmount = isEditing ? existingPaid : paidNow;
+    const remaining = totalAmount + previousDebt - paidAmount;
+
+    return {
+      id: editingInvoice?.id || 'preview',
+      date,
+      customerId,
+      customerName,
+      previousDebt,
+      previousDebtDate,
+      note,
+      updatedAt: new Date().toISOString(),
+      items: items.map((it) => ({
+        id: it.id,
+        invoiceId: editingInvoice?.id || 'preview',
+        productName: it.productName,
+        quantity: it.quantity,
+        sellPrice: it.sellPrice,
+        costPrice: it.costPrice,
+        date,
+      })),
+      payments: editingInvoice?.payments ?? [],
+      totalAmount,
+      totalCost,
+      profit: totalProfit,
+      paidAmount,
+      remaining,
+    };
+  }, [
+    addingCustomer,
+    newCustomerName,
+    db.customers,
+    customerId,
+    editingInvoice,
+    isEditing,
+    paidNow,
+    totalAmount,
+    totalCost,
+    totalProfit,
+    previousDebt,
+    previousDebtDate,
+    date,
+    note,
+    items,
+  ]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -493,6 +545,18 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
               <span>{formatVND(totalAmount + previousDebt - paidNow)}</span>
             </div>
           )}
+        </div>
+
+        {/* Xem trước phiếu hóa đơn trực tiếp ngay bên dưới phần bán hàng */}
+        <div className="space-y-1">
+          <div className="px-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+            Xem trước hóa đơn
+          </div>
+          <InvoiceReceiptCard
+            invoice={previewInvoice}
+            settings={db.settings}
+            hideActions
+          />
         </div>
       </form>
 

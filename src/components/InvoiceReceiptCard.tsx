@@ -7,11 +7,13 @@ import { formatDateVN, formatVND, numberToVietnameseWords } from '../utils/forma
 interface InvoiceReceiptCardProps {
   invoice: InvoiceComputed;
   settings: StoreSettings;
+  hideActions?: boolean;
 }
 
 export const InvoiceReceiptCard: React.FC<InvoiceReceiptCardProps> = ({
   invoice,
   settings,
+  hideActions = false,
 }) => {
   const receiptRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
@@ -223,48 +225,56 @@ export const InvoiceReceiptCard: React.FC<InvoiceReceiptCardProps> = ({
       </div>
 
       {/* Thanh nút thao tác nhanh gửi Zalo / tải ảnh / in */}
-      <div className="no-print grid grid-cols-3 gap-2">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={handleShare}
-          className="flex items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white shadow-xs active:scale-[0.98] disabled:opacity-60"
-        >
-          <Share2 className="h-3.5 w-3.5" />
-          <span>Gửi Zalo</span>
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={handleDownloadPng}
-          className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs active:scale-[0.98] disabled:opacity-60"
-        >
-          <Download className="h-3.5 w-3.5" />
-          <span>Tải PNG</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs active:scale-[0.98]"
-        >
-          <Printer className="h-3.5 w-3.5" />
-          <span>In / PDF</span>
-        </button>
-      </div>
+      {!hideActions && (
+        <>
+          <div className="no-print grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleShare}
+              className="flex items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white shadow-xs active:scale-[0.98] disabled:opacity-60"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span>Gửi Zalo</span>
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleDownloadPng}
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs active:scale-[0.98] disabled:opacity-60"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>Tải PNG</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs active:scale-[0.98]"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span>In / PDF</span>
+            </button>
+          </div>
 
-      {settings.bankAccount && (
-        <button
-          type="button"
-          onClick={handleCopyStk}
-          className="no-print flex w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-1.5 text-xs font-medium text-teal-800 active:scale-[0.99]"
-        >
-          {copiedStk ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-          <span>
-            {copiedStk
-              ? 'Đã copy số tài khoản!'
-              : `Copy STK: ${settings.bankAccount} (${settings.bankName})`}
-          </span>
-        </button>
+          {settings.bankAccount && (
+            <button
+              type="button"
+              onClick={handleCopyStk}
+              className="no-print flex w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-1.5 text-xs font-medium text-teal-800 active:scale-[0.99]"
+            >
+              {copiedStk ? (
+                <Check className="h-3.5 w-3.5" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
+              <span>
+                {copiedStk
+                  ? 'Đã copy số tài khoản!'
+                  : `Copy STK: ${settings.bankAccount} (${settings.bankName})`}
+              </span>
+            </button>
+          )}
+        </>
       )}
     </div>
   );
