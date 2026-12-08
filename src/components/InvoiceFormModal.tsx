@@ -143,8 +143,7 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
     }
   };
 
-  const handleSavePopupItem = (e: React.FormEvent) => {
-    e.preventDefault();
+  const savePopupItem = (keepOpen: boolean) => {
     if (!popName.trim()) {
       alert('Vui lòng nhập hoặc chọn tên sản phẩm');
       return;
@@ -162,7 +161,22 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
     } else {
       setItems((prev) => [...prev, nextItem]);
     }
-    setShowItemPopup(false);
+
+    if (keepOpen) {
+      setEditingItemIdx(null);
+      setPopName('');
+      setPopQtyText('1');
+      setPopSellPrice(0);
+      setPopCostPrice(0);
+      setPopHint(undefined);
+    } else {
+      setShowItemPopup(false);
+    }
+  };
+
+  const handleSavePopupItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    savePopupItem(false);
   };
 
   const removeItemRow = (idx: number) => {
@@ -395,19 +409,37 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
               onChange={setPreviousDebt}
               helperText={previousDebtDate ? `Đơn ${previousDebtDate}` : undefined}
             />
-            <div>
-              <label className="mb-0.5 block text-[11px] font-medium text-slate-600">
-                Ghi chú đơn
-              </label>
-              <input
-                type="text"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="VD: Giao chiều..."
-                className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-teal-600"
+            {!isEditing ? (
+              <CurrencyInput
+                label="Khách trả ngay"
+                value={paidNow}
+                onChange={setPaidNow}
               />
-            </div>
+            ) : (
+              <div>
+                <label className="mb-0.5 block text-[11px] font-medium text-slate-600">
+                  Ghi chú đơn
+                </label>
+                <input
+                  type="text"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="VD: Giao chiều..."
+                  className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-teal-600"
+                />
+              </div>
+            )}
           </div>
+
+          {!isEditing && (
+            <input
+              type="text"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Ghi chú đơn (nếu có)..."
+              className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-teal-600"
+            />
+          )}
         </div>
 
         {/* Bảng mặt hàng bán gọn + nút mở Popup */}
@@ -513,44 +545,15 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
           )}
         </div>
 
-        {/* Thanh toán ngay nếu tạo mới */}
-        {!isEditing && (
-          <div className="rounded-xl border border-slate-200 bg-white p-2.5 shadow-xs">
-            <CurrencyInput
-              label="Khách trả ngay (nếu có)"
-              value={paidNow}
-              onChange={setPaidNow}
-              helperText={
-                totalAmount > 0
-                  ? `Tổng cần thu (gồm nợ cũ): ${formatVND(totalAmount + previousDebt)}`
-                  : undefined
-              }
-            />
-          </div>
-        )}
-
-        {/* Tổng kết gọn */}
-        <div className="rounded-xl bg-teal-900 p-3 text-white shadow-xs tabular-nums">
-          <div className="flex justify-between text-[11px] text-teal-100">
-            <span>Tiền hàng ({items.length} món):</span>
-            <span className="font-bold text-white">{formatVND(totalAmount)}</span>
-          </div>
-          <div className="mt-0.5 flex justify-between text-[11px] text-teal-100">
-            <span>Lãi dự kiến:</span>
-            <span className="font-bold text-emerald-300">+{formatVND(totalProfit)}</span>
-          </div>
-          {!isEditing && (
-            <div className="mt-1.5 flex justify-between border-t border-teal-700 pt-1.5 text-xs font-extrabold">
-              <span>Còn lại sau đơn này:</span>
-              <span>{formatVND(totalAmount + previousDebt - paidNow)}</span>
-            </div>
-          )}
-        </div>
-
         {/* Xem trước phiếu hóa đơn trực tiếp ngay bên dưới phần bán hàng */}
         <div className="space-y-1">
-          <div className="px-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">
-            Xem trước hóa đơn
+          <div className="flex items-center justify-between px-0.5 text-[11px]">
+            <span className="font-bold uppercase tracking-wide text-slate-500">
+              Xem trước hóa đơn
+            </span>
+            <span className="font-semibold text-emerald-700 tabular-nums">
+              Lãi đơn: +{formatVND(totalProfit)}
+            </span>
           </div>
           <InvoiceReceiptCard
             invoice={previewInvoice}
@@ -558,6 +561,13 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
             hideActions
           />
         </div>
+
+        <button
+          type="submit"
+          className="w-full rounded-xl bg-teal-700 py-2.5 text-xs font-bold text-white shadow-sm active:scale-[0.99]"
+        >
+          Lưu hóa đơn
+        </button>
       </form>
 
       {/* POPUP Thêm / Sửa sản phẩm */}
@@ -673,12 +683,21 @@ export const InvoiceFormModal: React.FC<InvoiceFormModalProps> = ({
               </span>
             </div>
 
-            <button
-              type="submit"
-              className="w-full rounded-xl bg-teal-700 py-2 text-xs font-bold text-white active:scale-[0.99]"
-            >
-              {editingItemIdx !== null ? 'Cập nhật sản phẩm' : 'Thêm vào đơn'}
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => savePopupItem(true)}
+                className="rounded-xl border border-teal-700 bg-white py-2 text-xs font-bold text-teal-800 active:scale-[0.99]"
+              >
+                Lưu & Thêm tiếp
+              </button>
+              <button
+                type="submit"
+                className="rounded-xl bg-teal-700 py-2 text-xs font-bold text-white active:scale-[0.99]"
+              >
+                {editingItemIdx !== null ? 'Cập nhật' : 'Xong'}
+              </button>
+            </div>
           </form>
         </div>
       )}

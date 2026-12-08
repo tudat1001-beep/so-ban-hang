@@ -21,11 +21,14 @@ export const InvoiceReceiptCard: React.FC<InvoiceReceiptCardProps> = ({
 
   const generatePngDataUrl = async (): Promise<string> => {
     if (!receiptRef.current) throw new Error('Không tìm thấy phiếu');
-    return toPng(receiptRef.current, {
+    const opts = {
       cacheBust: true,
       pixelRatio: 2.5,
       backgroundColor: '#ffffff',
-    });
+    };
+    // Gọi warm-up giúp iOS Safari render đủ font/border ngay lần đầu
+    await toPng(receiptRef.current, opts);
+    return toPng(receiptRef.current, opts);
   };
 
   const handleDownloadPng = async () => {
@@ -118,19 +121,19 @@ export const InvoiceReceiptCard: React.FC<InvoiceReceiptCardProps> = ({
           <div>Tên KH: {invoice.customerName}</div>
         </div>
 
-        {/* Bảng kẻ ô lưới đầy đủ giống mẫu */}
-        <table className="w-full border-collapse border border-slate-500 text-[11px] tabular-nums">
+        {/* Bảng kẻ ô lưới đầy đủ giống mẫu, cột Ngày nhỏ gọn cân đối */}
+        <table className="w-full table-fixed border-collapse border border-slate-500 text-[11px] tabular-nums">
           <thead>
             <tr className="bg-white font-bold text-slate-950">
-              <th className="w-[15%] border border-slate-500 px-1 py-1 text-left">Ngày</th>
-              <th className="w-[37%] border border-slate-500 px-1.5 py-1 text-left">
+              <th className="w-[12%] border border-slate-500 px-1 py-1 text-center">Ngày</th>
+              <th className="w-[40%] border border-slate-500 px-1.5 py-1 text-left">
                 Tên mặt hàng
               </th>
-              <th className="w-[8%] border border-slate-500 px-1 py-1 text-center">SL</th>
-              <th className="w-[19%] border border-slate-500 px-1.5 py-1 text-right">
+              <th className="w-[8%] border border-slate-500 px-0.5 py-1 text-center">SL</th>
+              <th className="w-[19%] border border-slate-500 px-1 py-1 text-right">
                 Đơn giá
               </th>
-              <th className="w-[21%] border border-slate-500 px-1.5 py-1 text-right">
+              <th className="w-[21%] border border-slate-500 px-1 py-1 text-right">
                 Thành tiền
               </th>
             </tr>
@@ -148,19 +151,19 @@ export const InvoiceReceiptCard: React.FC<InvoiceReceiptCardProps> = ({
             ) : (
               invoice.items.map((item) => (
                 <tr key={item.id}>
-                  <td className="border border-slate-500 px-1 py-1 text-[10px] text-slate-700">
+                  <td className="border border-slate-500 px-0.5 py-1 text-center text-[10px] text-slate-700">
                     {formatDateVN(item.date || invoice.date).slice(0, 5)}
                   </td>
-                  <td className="border border-slate-500 px-1.5 py-1 font-medium text-slate-950">
+                  <td className="border border-slate-500 px-1.5 py-1 font-medium text-slate-950 break-words">
                     {item.productName}
                   </td>
-                  <td className="border border-slate-500 px-1 py-1 text-center font-medium text-slate-950">
+                  <td className="border border-slate-500 px-0.5 py-1 text-center font-medium text-slate-950">
                     {item.quantity}
                   </td>
-                  <td className="border border-slate-500 px-1.5 py-1 text-right text-slate-900">
+                  <td className="border border-slate-500 px-1 py-1 text-right text-slate-900">
                     {formatVND(item.sellPrice, false)}
                   </td>
-                  <td className="border border-slate-500 px-1.5 py-1 text-right font-bold text-red-600">
+                  <td className="border border-slate-500 px-1 py-1 text-right font-bold text-red-600">
                     {formatVND(item.sellPrice * item.quantity, false)}
                   </td>
                 </tr>
