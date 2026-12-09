@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hướng dẫn sử dụng - Sổ Bán Hàng</title>
+    <style>
+      :root {
+        --teal: #0f766e;
+        --teal-dark: #115e59;
+        --teal-light: #f0fdfa;
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --border: #e2e8f0;
+        --red: #dc2626;
+        --green: #059669;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+        font-size: 14px;
+      }
+      .container {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 16px 14px 48px;
+      }
+      .hero {
+        background: linear-gradient(135deg, #0f766e, #134e4a);
+        color: #fff;
+        border-radius: 18px;
+        padding: 20px 18px;
+        margin-bottom: 16px;
+        box-shadow: 0 8px 20px rgba(15, 118, 110, 0.18);
+      }
+      .hero h1 {
+        margin: 0 0 6px;
+        font-size: 20px;
+      }
+      .hero p {
+        margin: 0 0 12px;
+        font-size: 13px;
+        color: #ccfbf1;
+      }
+      .hero-btn {
+        display: inline-block;
+        background: #fff;
+        color: var(--teal-dark);
+        font-weight: 700;
+        font-size: 13px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        text-decoration: none;
+      }
+      .toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 16px;
+      }
+      .toc a {
+        background: #fff;
+        border: 1px solid var(--border);
+        color: var(--teal-dark);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 10px;
+        border-radius: 999px;
+      }
+      .section {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 14px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      }
+      .step-badge {
+        display: inline-block;
+        background: var(--teal-light);
+        color: var(--teal-dark);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        margin-bottom: 6px;
+      }
+      h2 {
+        margin: 0 0 10px;
+        font-size: 16px;
+        color: var(--text);
+      }
+      ul, ol {
+        margin: 8px 0 12px;
+        padding-left: 18px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+      li strong {
+        color: var(--text);
+      }
+      .img-wrap {
+        background: #f1f5f9;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px;
+        text-align: center;
+      }
+      .img-wrap svg {
+        max-width: 100%;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      }
+      .caption {
+        margin-top: 8px;
+        font-size: 11px;
+        color: #64748b;
+        font-style: italic;
+      }
+      .tip {
+        background: #fefce8;
+        border: 1px solid #fde047;
+        color: #854d0e;
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 12px;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="hero">
+        <h1>Hướng dẫn sử dụng Sổ Bán Hàng</h1>
+        <p>Quản lý hóa đơn, sản phẩm lãi/lỗ, công nợ và xuất phiếu gửi Zalo ngay trên điện thoại.</p>
+        <a class="hero-btn" href="./index.html">Mở ứng dụng ngay</a>
+      </div>
+
+      <div class="toc">
+        <a href="#b1">1. Giao diện chính</a>
+        <a href="#b2">2. Tạo đơn bán hàng</a>
+        <a href="#b3">3. Xuất phiếu & Thu tiền</a>
+        <a href="#b4">4. Sản phẩm & Công nợ</a>
+        <a href="#b5">5. Cài lên iPhone / Android</a>
+      </div>
+
+      <!-- BƯỚC 1 -->
+      <div class="section" id="b1">
+        <span class="step-badge">BƯỚC 1</span>
+        <h2>Làm quen 4 màn hình chính</h2>
+        <ol>
+          <li><strong>Thống kê:</strong> Xem tổng doanh thu, tiền vốn, tổng lãi (%) theo ngày hoặc theo từng tháng.</li>
+          <li><strong>Hóa đơn (mặc định):</strong> Danh sách đơn bán hàng nhóm theo ngày, bấm nút <strong>+ Bán hàng</strong> ở góc trên phải để lập đơn mới, hoặc đổi kiểu xem <strong>Thẻ / Bảng</strong>.</li>
+          <li><strong>Sản phẩm:</strong> Quản lý giá vốn, giá bán và tổng lãi/lỗ của từng mặt hàng.</li>
+          <li><strong>Công nợ:</strong> Theo dõi tổng dư nợ toàn cửa hàng và dư nợ chi tiết từng khách.</li>
+        </ol>
+        <div class="img-wrap">
+          <svg viewBox="0 0 340 245" width="320" xmlns="http://www.w3.org/2000/svg">
+            <rect width="340" height="245" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+            <!-- Header -->
+            <rect x="0" y="0" width="340" height="40" rx="14" fill="#ffffff"/>
+            <text x="14" y="18" font-size="11" font-weight="bold" fill="#0f172a">Tổng hợp hóa đơn</text>
+            <text x="14" y="31" font-size="9" fill="#0f766e">CỬA HÀNG ĐIỆN THOẠI MINH ANH</text>
+            <rect x="232" y="10" width="52" height="20" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+            <text x="242" y="23" font-size="9" font-weight="600" fill="#334155">Trên máy</text>
+            <rect x="290" y="10" width="36" height="20" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+            <text x="303" y="23" font-size="10" fill="#334155">⚙</text>
+            <!-- Search + Add -->
+            <rect x="12" y="48" width="228" height="26" rx="7" fill="#ffffff" stroke="#e2e8f0"/>
+            <text x="22" y="64" font-size="10" fill="#94a3b8">Tìm khách, tên hàng...</text>
+            <rect x="246" y="48" width="82" height="26" rx="7" fill="#0f766e"/>
+            <text x="257" y="64" font-size="10" font-weight="bold" fill="#ffffff">+ Bán hàng</text>
+            <!-- Filter pills -->
+            <rect x="12" y="81" width="55" height="18" rx="9" fill="#0f766e"/>
+            <text x="22" y="93" font-size="9" font-weight="600" fill="#fff">Tất cả (4)</text>
+            <rect x="72" y="81" width="62" height="18" rx="9" fill="#fff" stroke="#e2e8f0"/>
+            <text x="81" y="93" font-size="9" fill="#475569">Còn nợ (3)</text>
+            <rect x="275" y="81" width="53" height="18" rx="9" fill="#fff" stroke="#e2e8f0"/>
+            <text x="289" y="93" font-size="9" fill="#475569">Bảng</text>
+            <!-- Invoice card -->
+            <rect x="12" y="108" width="316" height="74" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+            <text x="22" y="125" font-size="11" font-weight="bold" fill="#0f172a">Anh Tuấn - Cầu Giấy</text>
+            <rect x="274" y="114" width="44" height="16" rx="8" fill="#fff1f2"/>
+            <text x="281" y="125" font-size="8.5" font-weight="bold" fill="#e11d48">Còn nợ</text>
+            <text x="22" y="140" font-size="9.5" fill="#64748b">iPhone 14 Pro Max 128GB (x1), AirPods Pro 2 (x2)</text>
+            <line x1="22" y1="149" x2="318" y2="149" stroke="#f1f5f9"/>
+            <text x="22" y="162" font-size="8.5" fill="#94a3b8">Tiền hàng</text>
+            <text x="22" y="174" font-size="10" font-weight="bold" fill="#0f172a">27.100.000</text>
+            <text x="115" y="162" font-size="8.5" fill="#94a3b8">Đã trả</text>
+            <text x="115" y="174" font-size="10" font-weight="bold" fill="#059669">20.000.000</text>
+            <text x="205" y="162" font-size="8.5" fill="#94a3b8">Còn lại</text>
+            <text x="205" y="174" font-size="10" font-weight="bold" fill="#dc2626">9.600.000</text>
+            <text x="278" y="162" font-size="8.5" fill="#94a3b8">Lãi</text>
+            <text x="274" y="174" font-size="10" font-weight="bold" fill="#059669">+2.300.000</text>
+            <!-- Bottom Nav -->
+            <rect x="0" y="196" width="340" height="49" fill="#ffffff" stroke="#e2e8f0"/>
+            <text x="25" y="226" font-size="9.5" fill="#64748b">Thống kê</text>
+            <rect x="92" y="203" width="74" height="36" rx="10" fill="#f0fdfa"/>
+            <text x="111" y="226" font-size="9.5" font-weight="bold" fill="#0f766e">Hóa đơn</text>
+            <text x="190" y="226" font-size="9.5" fill="#64748b">Sản phẩm</text>
+            <text x="275" y="226" font-size="9.5" fill="#64748b">Công nợ</text>
+          </svg>
+          <div class="caption">Hình 1: Màn hình chính với nút + Bán hàng ở trên và 4 tab điều hướng ở dưới.</div>
+        </div>
+      </div>
+
+      <!-- BƯỚC 2 -->
+      <div class="section" id="b2">
+        <span class="step-badge">BƯỚC 2</span>
+        <h2>Tạo đơn bán hàng siêu nhanh</h2>
+        <ol>
+          <li>Bấm <strong>+ Bán hàng</strong> ở góc trên phải tab Hóa đơn.</li>
+          <li><strong>Chọn khách hàng:</strong> Gõ tên để tìm hoặc bấm xổ danh sách chọn; hệ thống <strong>tự động điền Nợ cũ</strong> từ hóa đơn gần nhất của khách đó.</li>
+          <li>Bấm <strong>+ Thêm sản phẩm</strong> để mở cửa sổ chọn hàng: bấm chọn nhanh tên hàng (hoặc gõ tên mới), nhập <strong>SL</strong>, <strong>Giá bán</strong> &amp; <strong>Giá gốc</strong> (tự động gợi ý theo giá gần nhất của khách). Bấm <strong>Lưu &amp; Thêm tiếp</strong> nếu bán nhiều món.</li>
+          <li>Kéo xuống dưới xem trước ngay tờ hóa đơn hoàn chỉnh rồi bấm <strong>Lưu hóa đơn</strong>.</li>
+        </ol>
+        <div class="img-wrap">
+          <svg viewBox="0 0 340 230" width="320" xmlns="http://www.w3.org/2000/svg">
+            <rect width="340" height="230" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+            <!-- Form top -->
+            <rect x="12" y="10" width="316" height="62" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+            <text x="22" y="26" font-size="9" fill="#64748b">Ngày bán</text>
+            <rect x="22" y="30" width="88" height="22" rx="6" fill="#fff" stroke="#cbd5e1"/>
+            <text x="30" y="44" font-size="9.5" fill="#0f172a">08/12/2026</text>
+            <text x="120" y="26" font-size="9" fill="#64748b">Khách hàng (tìm &amp; chọn)</text>
+            <rect x="120" y="30" width="198" height="22" rx="6" fill="#fff" stroke="#0f766e"/>
+            <text x="128" y="44" font-size="9.5" font-weight="600" fill="#0f172a">Anh Tuấn - Cầu Giấy</text>
+            <text x="22" y="65" font-size="8.5" fill="#0f766e">✓ Tự kéo nợ cũ: 2.500.000 đ</text>
+            <!-- Popup -->
+            <rect x="30" y="78" width="280" height="142" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+            <text x="44" y="96" font-size="10.5" font-weight="bold" fill="#0f172a">Thêm sản phẩm vào đơn</text>
+            <rect x="44" y="103" width="252" height="22" rx="6" fill="#fff" stroke="#cbd5e1"/>
+            <text x="52" y="117" font-size="9.5" fill="#0f172a">iPhone 15 Pro 256GB</text>
+            <rect x="44" y="130" width="115" height="16" rx="5" fill="#0f766e"/>
+            <text x="52" y="141" font-size="8.5" fill="#fff">iPhone 15 Pro 256GB</text>
+            <rect x="165" y="130" width="110" height="16" rx="5" fill="#f1f5f9"/>
+            <text x="172" y="141" font-size="8.5" fill="#334155">Sạc nhanh Anker 45W</text>
+            <text x="44" y="160" font-size="8.5" fill="#64748b">SL</text>
+            <rect x="44" y="164" width="54" height="20" rx="6" fill="#fff" stroke="#cbd5e1"/>
+            <text x="68" y="177" font-size="10" font-weight="bold" fill="#0f172a">2</text>
+            <text x="106" y="160" font-size="8.5" fill="#64748b">Giá bán</text>
+            <rect x="106" y="164" width="90" height="20" rx="6" fill="#fff" stroke="#cbd5e1"/>
+            <text x="136" y="177" font-size="9.5" font-weight="bold" fill="#0f172a">22.800.000</text>
+            <text x="204" y="160" font-size="8.5" fill="#64748b">Giá gốc</text>
+            <rect x="204" y="164" width="92" height="20" rx="6" fill="#fff" stroke="#cbd5e1"/>
+            <text x="234" y="177" font-size="9.5" font-weight="bold" fill="#0f172a">21.300.000</text>
+            <rect x="44" y="192" width="120" height="20" rx="6" fill="#fff" stroke="#0f766e"/>
+            <text x="64" y="205" font-size="9" font-weight="bold" fill="#0f766e">Lưu &amp; Thêm tiếp</text>
+            <rect x="172" y="192" width="124" height="20" rx="6" fill="#0f766e"/>
+            <text x="222" y="205" font-size="9" font-weight="bold" fill="#fff">Xong</text>
+          </svg>
+          <div class="caption">Hình 2: Chọn khách tự kéo nợ cũ và Popup thêm sản phẩm nhanh.</div>
+        </div>
+      </div>
+
+      <!-- BƯỚC 3 -->
+      <div class="section" id="b3">
+        <span class="step-badge">BƯỚC 3</span>
+        <h2>Xuất phiếu hóa đơn gửi Zalo &amp; Thu tiền</h2>
+        <ul>
+          <li>Bấm vào bất kỳ hóa đơn nào để mở <strong>Phiếu gửi khách</strong> nền trắng kẻ ô lưới sắc nét (có tên cửa hàng, STK ngân hàng, chi tiết hàng, nợ cũ, đã thanh toán, còn nợ lại và dòng đọc bằng chữ).</li>
+          <li>Bấm <strong>Gửi Zalo</strong> để chia sẻ ảnh phiếu trực tiếp, hoặc <strong>Tải PNG</strong> / <strong>In PDF</strong> / <strong>Copy STK</strong>.</li>
+          <li>Bấm nút <strong>Thanh toán</strong> màu xanh ở dưới đáy để ghi nhận tiền khách trả; số còn lại và công nợ khách hàng tự động trừ ngay.</li>
+        </ul>
+        <div class="img-wrap">
+          <svg viewBox="0 0 340 215" width="320" xmlns="http://www.w3.org/2000/svg">
+            <rect width="340" height="215" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+            <text x="170" y="18" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#0f172a">CỬA HÀNG ĐIỆN THOẠI MINH ANH</text>
+            <text x="170" y="30" text-anchor="middle" font-size="8" fill="#475569">Vietcombank - STK: 1029384756</text>
+            <line x1="14" y1="36" x2="326" y2="36" stroke="#94a3b8" stroke-dasharray="3,3"/>
+            <text x="14" y="49" font-size="9.5" font-weight="bold" fill="#0f172a">Ngày bán: 07/12/2026</text>
+            <text x="14" y="61" font-size="9.5" font-weight="bold" fill="#0f172a">Tên KH: Tiến tươi</text>
+            <!-- Grid table -->
+            <rect x="14" y="67" width="312" height="84" fill="#fff" stroke="#475569"/>
+            <line x1="14" y1="83" x2="326" y2="83" stroke="#475569"/>
+            <line x1="14" y1="99" x2="326" y2="99" stroke="#475569"/>
+            <line x1="14" y1="112" x2="326" y2="112" stroke="#475569"/>
+            <line x1="14" y1="125" x2="326" y2="125" stroke="#475569"/>
+            <line x1="14" y1="138" x2="326" y2="138" stroke="#475569"/>
+            <line x1="50" y1="67" x2="50" y2="99" stroke="#475569"/>
+            <line x1="180" y1="67" x2="180" y2="99" stroke="#475569"/>
+            <line x1="204" y1="67" x2="204" y2="99" stroke="#475569"/>
+            <line x1="262" y1="67" x2="262" y2="151" stroke="#475569"/>
+            <text x="20" y="78" font-size="8.5" font-weight="bold">Ngày</text>
+            <text x="56" y="78" font-size="8.5" font-weight="bold">Tên mặt hàng</text>
+            <text x="186" y="78" font-size="8.5" font-weight="bold">SL</text>
+            <text x="218" y="78" font-size="8.5" font-weight="bold">Đơn giá</text>
+            <text x="272" y="78" font-size="8.5" font-weight="bold">Thành tiền</text>
+            <text x="18" y="94" font-size="8">07/12</text>
+            <text x="56" y="94" font-size="8.5">A78 6+128 zin fullbox</text>
+            <text x="189" y="94" font-size="8.5">1</text>
+            <text x="214" y="94" font-size="8.5">1.900.000</text>
+            <text x="275" y="94" font-size="8.5" font-weight="bold" fill="#dc2626">1.900.000</text>
+            <text x="18" y="109" font-size="8.5" font-weight="bold" fill="#dc2626">Thành tiền:</text>
+            <text x="275" y="109" font-size="8.5" font-weight="bold">1.900.000</text>
+            <text x="18" y="122" font-size="8.5" font-weight="bold" fill="#dc2626">Nợ cũ:</text>
+            <text x="316" y="122" font-size="8.5">0</text>
+            <text x="18" y="135" font-size="8.5" font-weight="bold" fill="#dc2626">Đã thanh toán:</text>
+            <text x="316" y="135" font-size="8.5">0</text>
+            <text x="18" y="148" font-size="8.5" font-weight="bold" fill="#dc2626">Còn nợ lại:</text>
+            <text x="275" y="148" font-size="8.5" font-weight="bold" fill="#dc2626">1.900.000</text>
+            <text x="14" y="164" font-size="8.5" font-weight="bold">Bằng chữ: Một triệu chín trăm nghìn đồng</text>
+            <!-- Action buttons -->
+            <rect x="14" y="176" width="100" height="26" rx="8" fill="#0f766e"/>
+            <text x="42" y="192" font-size="9.5" font-weight="bold" fill="#fff">Gửi Zalo</text>
+            <rect x="120" y="176" width="100" height="26" rx="8" fill="#fff" stroke="#cbd5e1"/>
+            <text x="150" y="192" font-size="9.5" font-weight="bold" fill="#334155">Tải PNG</text>
+            <rect x="226" y="176" width="100" height="26" rx="8" fill="#fff" stroke="#cbd5e1"/>
+            <text x="256" y="192" font-size="9.5" font-weight="bold" fill="#334155">In / PDF</text>
+          </svg>
+          <div class="caption">Hình 3: Phiếu hóa đơn nền trắng kẻ ô lưới kèm các nút Gửi Zalo / Tải PNG / In PDF.</div>
+        </div>
+      </div>
+
+      <!-- BƯỚC 4 -->
+      <div class="section" id="b4">
+        <span class="step-badge">BƯỚC 4</span>
+        <h2>Quản lý Sản phẩm (Lãi/Lỗ) &amp; Công nợ</h2>
+        <ul>
+          <li><strong>Tab Sản phẩm:</strong> Hiển thị dạng bảng gọn gồm <em>Tên sản phẩm (SL đã bán) | Vốn | Bán | Tổng lãi</em>. Bấm vào dòng sản phẩm để sửa giá vốn/giá bán mặc định; sản phẩm mới khi bán sẽ tự động lưu vào danh mục.</li>
+          <li><strong>Tab Công nợ:</strong> Xem tổng dư nợ toàn cửa hàng, bấm vào từng khách hàng để xem tất cả hóa đơn và thu nợ nhanh.</li>
+        </ul>
+      </div>
+
+      <!-- BƯỚC 5 -->
+      <div class="section" id="b5">
+        <span class="step-badge">BƯỚC 5</span>
+        <h2>Cài ra màn hình chính &amp; Lưu trữ dữ liệu</h2>
+        <ul>
+          <li><strong>Trên iPhone (Safari):</strong> Mở link web -&gt; bấm nút <strong>Chia sẻ</strong> (ô vuông có mũi tên lên) -&gt; chọn <strong>Thêm vào MH chính</strong>.</li>
+          <li><strong>Trên Android (Chrome):</strong> Mở link web -&gt; bấm menu <strong>⋮</strong> góc trên phải -&gt; chọn <strong>Thêm vào màn hình chính / Cài đặt ứng dụng</strong>.</li>
+          <li><strong>Dữ liệu trên máy:</strong> Mặc định dữ liệu lưu riêng trên trình duyệt của từng máy (nhập thử thoải mái). Vào biểu tượng <strong>⚙ Cài đặt</strong> để đổi tên cửa hàng/STK, <strong>Xóa sạch dữ liệu mẫu để dùng thật</strong>, hoặc cấu hình <strong>Cloud Sync</strong> (Supabase / Google Sheets) nếu muốn dùng chung nhiều máy.</li>
+        </ul>
+        <div class="tip">
+          <strong>Mẹo:</strong> Bạn có thể bấm <strong>⚙ Cài đặt → Dữ liệu → Xuất file sao lưu (.JSON)</strong> định kỳ để giữ bản dự phòng an toàn.
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

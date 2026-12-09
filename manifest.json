@@ -1,0 +1,15 @@
+{
+  "name": "Sổ Bán Hàng - Quản lý hóa đơn & công nợ",
+  "short_name": "Sổ Bán Hàng",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f766e'/%3E%3Cpath d='M52 48h88v96l-14-10-15 10-15-10-15 10-15-10-14 10V48z' fill='white'/%3E%3Cpath d='M70 76h52M70 98h52M70 120h32' stroke='%230f766e' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
